@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+
+  --color-cream: #F7F0E3;
+  --color-paper: #FFFBF3;
+  --color-sand: #EFE3CC;
+  --color-line: #E1D3BB;
+  --color-clay: #B5471F;
+  --color-clay-deep: #8E3615;
+  --color-clay-soft: #F6DDD0;
+  --color-green: #1F4D3A;
+  --color-green-deep: #173B2D;
+  --color-green-soft: #D9E7DA;
+  --color-amber: #C98A1E;
+  --color-amber-deep: #7A5410;
+  --color-amber-soft: #F8E6BC;
+  --color-ink: #2A1F1A;
+  --color-ink-soft: #6F5F55;
+  --color-red: #A32D2D;
+  --color-red-soft: #F6DBDB;
+
+  --animate-pop: pop 0.45s ease-out both;
+  --animate-glow: glow 6s ease-out both;
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+
+  @keyframes pop {
+    from { transform: translateY(-6px) scale(0.98); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes glow {
+    0%, 60% { box-shadow: 0 0 0 4px #B5471F; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+}
+
+@layer base {
+  html { background: var(--color-cream); color: var(--color-ink); }
+  body { font-family: var(--font-sans); font-size: 17px; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--color-green); outline-offset: 2px; }
+  button, input, select, textarea { font: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
