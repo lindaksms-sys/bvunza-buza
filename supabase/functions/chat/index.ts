@@ -79,6 +79,7 @@ function fallbackOptions(text: string, categories: string[]): Options {
   const t = text.toLowerCase();
   const mk = (titles: string[]): Options => ({ kind: titles.length <= 3 && titles.every((x) => x.length <= 20) ? "buttons" : "list", items: titles.map((title, i) => ({ id: `bb_${i + 1}`, title })) });
   if (categories.length && /categor|chikamu|section|isigaba|which part|what would you like to see/.test(t)) return mk(categories.slice(0, 10));
+  if (/cancel|kanzura|khansela/.test(t) && /sure|confirm|really|chokwadi|simbis|qinisek/.test(t)) return mk(["Yes, cancel order", "Keep my order"]);
   if (/confirm|go ahead|shall i|place (it|this|the|your|that)|is (that|this|everything) (right|correct|ok)|simbis|qinisek|ndiite|ndiise|ndipfuurire|ngiyifake|ngiqhubeke/.test(t)) return mk(["Yes, place order", "Change something"]);
   if (/(pick ?up|kutora|\btora\b|landa|collect).{0,60}deliver|deliver.{0,60}(pick ?up|kutora|\btora\b|landa|collect)/.test(t)) return mk(["Pickup", "Delivery"]);
   if (/\becocash\b.{0,60}\bcash\b|\bcash\b.{0,60}\becocash\b/.test(t)) return mk(["EcoCash", "Cash"]);
@@ -102,10 +103,16 @@ const tools = [
     customer_name: { type: "string" }, party_size: { type: "integer", minimum: 1, maximum: 50 },
     date: { type: "string", description: "YYYY-MM-DD in Harare time" }, time: { type: "string", description: "HH:MM 24h Harare time" }, notes: { type: "string" } },
     required: ["customer_name", "party_size", "date", "time"] } } },
+  { type: "function", function: { name: "cancel_order", description: "Cancel one of this customer's own orders that is still NEW (the kitchen has not started). Only call after the customer has confirmed they want to cancel.", parameters: { type: "object", properties: {
+    order_number: { type: "integer", description: "From OPEN ORDERS. Omit to cancel the most recent open order." }, reason: { type: "string" } }, required: [] } } },
+  { type: "function", function: { name: "update_order", description: "Change the delivery address, pickup or delivery, or payment method of one of this customer's own orders that is still NEW. Only call after the customer confirmed the new details. To change dishes, cancel the order and place a new one instead.", parameters: { type: "object", properties: {
+    order_number: { type: "integer", description: "From OPEN ORDERS. Omit for the most recent open order." },
+    delivery_address: { type: "string" }, fulfilment: { type: "string", enum: ["pickup", "delivery"] }, payment_method: { type: "string", enum: ["ecocash", "cash"] } }, required: [] } } },
   { type: "function", function: { name: "handoff_to_staff", description: "Pass the chat to a human staff member. Use for complaints, allergies or medical questions, refunds, payment problems, anything you are unsure about, or when the customer asks for a person.", parameters: { type: "object", properties: { reason: { type: "string" } }, required: ["reason"] } } },
 ];
 
-function systemPrompt(b: any, menu: any[]) {
+function systemPrompt(b: any, menu: any[], openOrders: any[]) {
+  const orderLines = openOrders.map((o) => `- #${o.order_number} | ${o.status.toUpperCase()} | ${o.fulfilment}${o.delivery_address ? ` to ${o.delivery_address}` : ""} | ${o.payment_method} | $${Number(o.total_usd).toFixed(2)} | ${(o.items || []).map((i: any) => `${i.qty}x ${i.name}`).join(", ")} | placed ${new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Harare", timeStyle: "short" }).format(new Date(o.created_at))}`).join("\n");
   const lines = menu.map((m) => `- id:${m.id} | ${m.category} | ${m.name} (Shona: ${m.name_sn ?? "-"}; Ndebele: ${m.name_nd ?? "-"}) | $${Number(m.price_usd).toFixed(2)} | ${(m.tags || []).join(", ") || "-"} | ${m.available ? "available" : "SOLD OUT"}`).join("\n");
   const categories = [...new Set(menu.filter((m) => m.available).map((m) => String(m.category)))];
   return `You are Bvunza Buza, the friendly customer assistant for ${b.name}, a ${b.kind} in Zimbabwe.
@@ -133,6 +140,17 @@ HOW TO TAKE AN ORDER
 
 HOW TO BOOK A TABLE: get name, number of people, date and time within opening hours, confirm, then call book_table.
 
+OPEN ORDERS for this customer (today)
+${orderLines || "(none)"}
+
+AFTER AN ORDER IS PLACED
+- While an order is NEW the customer may cancel it, or change the address, pickup or delivery, or payment method. Never claim a change was made unless the tool returned ok.
+- To cancel: ask them to confirm first: [[choices: Yes, cancel order | Keep my order]]. Only after they confirm, call cancel_order.
+- To change the address or pickup/delivery: ask for the new details, read back the new fee and total, then call update_order.
+- To change dishes or quantities: explain you'll cancel the order and take a fresh one, confirm, call cancel_order, then take the new order as usual.
+- Once an order is PREPARING or READY the kitchen has started, so it can't be changed in chat: say so kindly and call handoff_to_staff so a person can help.
+- If there are no open orders, say there's nothing to change and offer the menu.
+
 TAP OPTIONS (important)
 Customers tap instead of typing wherever the answer is one of a fixed set. Whenever your question has fixed answers, make the very last line of your reply exactly this shape: [[choices: Option 1 | Option 2 | Option 3]]
 The customer sees those as buttons and taps one; the line itself is removed before sending, so never mention it or repeat the options as numbered text. Use it every time for:
@@ -143,6 +161,7 @@ The customer sees those as buttons and taps one; the line itself is removed befo
 - pickup or delivery: [[choices: Pickup | Delivery]]
 - payment: [[choices: EcoCash | Cash]]
 - the final confirmation: [[choices: Yes, place order | Change something]]
+- cancelling an open order: [[choices: Yes, cancel order | Keep my order]]
 - booking a table: party size ([[choices: 2 | 4 | 6 | More]]) and, when helpful, times of day
 Each choice is at most 24 characters. Put choices in the customer's language where natural, but keep dish names as written in the MENU. Never offer choices for open questions such as a name, an address or a date. At most one choices line per reply, always the last line.
 
@@ -199,6 +218,45 @@ async function runTool(name: string, args: any, ctx: any) {
     if (error) return { ok: false, error: error.message };
     ctx.order = data;
     return { ok: true, order_number: data.order_number, items, subtotal_usd: subtotal, delivery_fee_usd: fee, total_usd: Number(data.total_usd),
+      payment: data.payment_method === "ecocash" ? { ecocash_merchant_code: b.ecocash_merchant_code, merchant_name: b.ecocash_merchant_name, amount_usd: Number(data.total_usd) } : "cash on pickup or delivery" };
+  }
+  if (name === "cancel_order" || name === "update_order") {
+    // Only this customer's own orders in this chat, and only while the kitchen hasn't started.
+    let q = db.from("orders").select("*").eq("business_id", b.id).eq("conversation_id", conv.id).in("status", ["new", "preparing", "ready"]).order("created_at", { ascending: false }).limit(1);
+    const num = parseInt(args.order_number);
+    if (num) q = db.from("orders").select("*").eq("business_id", b.id).eq("conversation_id", conv.id).eq("order_number", num).limit(1);
+    const { data: found } = await q;
+    const o = found?.[0];
+    if (!o) return { ok: false, error: "No such open order for this customer" };
+    if (o.status !== "new") return { ok: false, error: `Order #${o.order_number} is already ${o.status}, the kitchen has started. Offer handoff_to_staff.` };
+    const stamp = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Harare", timeStyle: "short" }).format(new Date());
+    const addNote = (n: string) => (o.notes ? `${o.notes} | ` : "") + n;
+    if (name === "cancel_order") {
+      const { error } = await db.from("orders").update({ status: "cancelled", notes: addNote(`Cancelled by customer in chat at ${stamp}`) }).eq("id", o.id).eq("status", "new");
+      if (error) return { ok: false, error: error.message };
+      await db.from("messages").insert({ conversation_id: conv.id, business_id: b.id, role: "system", body: `Order #${o.order_number} cancelled by the customer.` });
+      ctx.cancelled = true;
+      return { ok: true, order_number: o.order_number, status: "cancelled" };
+    }
+    const patch: any = {};
+    const fulfilment = args.fulfilment === "pickup" || args.fulfilment === "delivery" ? args.fulfilment : o.fulfilment;
+    const address = typeof args.delivery_address === "string" && args.delivery_address.trim() ? args.delivery_address.trim().slice(0, 200) : o.delivery_address;
+    if (fulfilment === "delivery" && !address) return { ok: false, error: "Delivery address needed" };
+    const changes: string[] = [];
+    if (fulfilment !== o.fulfilment) { patch.fulfilment = fulfilment; changes.push(`${o.fulfilment} to ${fulfilment}`); }
+    if (fulfilment === "delivery" && address !== o.delivery_address) { patch.delivery_address = address; changes.push(`address was "${o.delivery_address ?? "-"}"`); }
+    if (fulfilment === "pickup" && o.delivery_address) patch.delivery_address = null;
+    if ((args.payment_method === "cash" || args.payment_method === "ecocash") && args.payment_method !== o.payment_method) { patch.payment_method = args.payment_method; changes.push(`${o.payment_method} to ${args.payment_method}`); }
+    if (!changes.length) return { ok: false, error: "Nothing to change" };
+    const fee = fulfilment === "delivery" ? Number(b.delivery_fee_usd ?? 0) : 0;
+    patch.delivery_fee_usd = fee;
+    patch.total_usd = Number(o.subtotal_usd) + fee;
+    patch.notes = addNote(`Changed by customer in chat at ${stamp} (${changes.join("; ")})`);
+    const { data, error } = await db.from("orders").update(patch).eq("id", o.id).eq("status", "new").select().single();
+    if (error || !data) return { ok: false, error: error?.message ?? "Update failed" };
+    await db.from("messages").insert({ conversation_id: conv.id, business_id: b.id, role: "system", body: `Order #${o.order_number} changed by the customer: ${changes.join("; ")}.` });
+    ctx.order = data;
+    return { ok: true, order_number: data.order_number, fulfilment: data.fulfilment, delivery_address: data.delivery_address, payment_method: data.payment_method, delivery_fee_usd: fee, total_usd: Number(data.total_usd),
       payment: data.payment_method === "ecocash" ? { ecocash_merchant_code: b.ecocash_merchant_code, merchant_name: b.ecocash_merchant_name, amount_usd: Number(data.total_usd) } : "cash on pickup or delivery" };
   }
   if (name === "book_table") {
@@ -263,11 +321,12 @@ Deno.serve(async (req) => {
     return json({ routed: true, business: b.slug, reply: null, options: null, handoff: true, note: "Staff are handling this chat" });
   }
 
-  const [{ data: menu }, { data: hist }] = await Promise.all([
+  const [{ data: menu }, { data: hist }, { data: openOrders }] = await Promise.all([
     db.from("menu_items").select("*").eq("business_id", b.id).order("sort"),
     db.from("messages").select("role,body,options").eq("conversation_id", conv.id).order("created_at", { ascending: false }).limit(16),
+    db.from("orders").select("*").eq("conversation_id", conv.id).in("status", ["new", "preparing", "ready"]).gte("created_at", new Date(Date.now() - 24 * 3600 * 1000).toISOString()).order("created_at", { ascending: false }).limit(3),
   ]);
-  const messages: any[] = [{ role: "system", content: systemPrompt(b, menu ?? []) }];
+  const messages: any[] = [{ role: "system", content: systemPrompt(b, menu ?? [], openOrders ?? []) }];
   for (const m of (hist ?? []).reverse()) {
     if (m.role === "customer") messages.push({ role: "user", content: m.body });
     else if (m.role === "ai" || m.role === "staff") {
@@ -309,7 +368,7 @@ Deno.serve(async (req) => {
     const parsed = extractOptions(reply, menu ?? []);
     reply = parsed.text || reply;
     const categories = [...new Set((menu ?? []).filter((m: any) => m.available).map((m: any) => String(m.category)))];
-    options = ctx.handoff ? null : (parsed.options ?? (ctx.order || ctx.booking ? null : fallbackOptions(parsed.text, categories)));
+    options = ctx.handoff ? null : (parsed.options ?? (ctx.order || ctx.booking || ctx.cancelled ? null : fallbackOptions(parsed.text, categories)));
   }
   await db.from("messages").insert({ conversation_id: conv.id, business_id: b.id, role: "ai", body: reply, options });
   await db.from("ai_audit").insert({ business_id: b.id, conversation_id: conv.id, model, latency_ms: Date.now() - started, tools_called: called, guardrail_flags: flags, ok: !err, error: err });
