@@ -246,6 +246,11 @@ function OrderCard({
           <Badge tone={o.fulfilment === 'delivery' ? 'amber' : 'green'} className="mt-1">
             {o.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'}
           </Badge>
+          {!muted && o.notes?.includes('Changed by customer') && (
+            <Badge tone="red" className="mt-1">
+              Changed by customer
+            </Badge>
+          )}
         </div>
       </div>
 
@@ -269,7 +274,11 @@ function OrderCard({
         <span className={`font-bold tabular-nums ${kitchen ? 'text-2xl' : 'text-lg'}`}>{money(o.total_usd)}</span>
         <Badge tone="neutral">{o.payment_method === 'ecocash' ? 'EcoCash' : 'Cash'}</Badge>
         <Badge tone={o.payment_status === 'paid' ? 'green' : 'red'}>{o.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</Badge>
-        {muted && <Badge tone={o.status === 'cancelled' ? 'red' : 'neutral'}>{o.status === 'cancelled' ? 'Cancelled' : 'Completed'}</Badge>}
+        {muted && (
+          <Badge tone={o.status === 'cancelled' ? 'red' : 'neutral'}>
+            {o.status === 'cancelled' ? (o.notes?.includes('Cancelled by customer') ? 'Cancelled by customer' : 'Cancelled') : 'Completed'}
+          </Badge>
+        )}
       </div>
 
       {!muted && (

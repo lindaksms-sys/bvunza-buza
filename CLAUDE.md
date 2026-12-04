@@ -46,7 +46,7 @@ Response:
 `options` holds tappable answers when the question has a fixed set (menu category, dish with price as `description`, quantity, pickup or delivery, EcoCash or cash, confirm). Titles are at most 24 characters. WhatsApp sends them as reply buttons (`buttons`, 3 or fewer) or a list; the web widget shows chips. A tapped choice comes back as its title in `text`.
 `404 { "routed": false }` means no business matched. Replies can take 5 to 15 seconds (model: DeepSeek V4 Flash, hosted in Zimbabwe on CAIMEX, fallback `caimex/auto`).
 
-The endpoint already handles: redacting ID, card and PIN numbers; server-side prices; sold-out checks; table capacity; handover to staff; audit logging; and replying in the customer's language.
+The endpoint already handles: redacting ID, card and PIN numbers; server-side prices; sold-out checks; table capacity; handover to staff; audit logging; and replying in the customer's language. A customer can cancel or change (address, pickup or delivery, payment method) their own order in the same chat while it's still `new`; once it's `preparing` or later the AI hands over to staff. Such changes append to `orders.notes` ("Cancelled by customer in chat at HH:MM", "Changed by customer in chat at HH:MM (...)") and add a `system` message to the conversation.
 
 **Design direction for all screens:** warm, local and modern. Terracotta or clay accent, cream background, deep green secondary (think a Harare kitchen, not a bank). Large readable type, works on a phone and on a projector. Show Shona and Ndebele names next to English where it helps. British English in all UI copy. No em dashes in UI copy.
 
