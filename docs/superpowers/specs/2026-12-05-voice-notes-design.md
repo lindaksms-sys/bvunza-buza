@@ -48,6 +48,7 @@ A customer records a WhatsApp voice note in Shona, Ndebele or English and Bvunza
 - Store the customer message as `🎤 ` plus the transcript. The system prompt tells the model that lines starting with 🎤 were transcribed voice notes and may contain small spelling mistakes.
 - When the turn came from audio and the AI replied (not a staff handover), generate speech from the reply text with `languages-lab-tts-large-1.3` (fallback `gpt-4o-mini-tts`), language hint from a small Shona, Ndebele and English word-list check on the reply. Upload to Storage bucket `voice-replies` under `{conversation_id}/{message_id}.{ext}` and return `voice_reply_url` and `voice_reply_mime`. Any speech failure is logged and the text reply still goes out.
 - Response gains `transcript` (what was heard) and `voice_reply_url`.
+- Request accepts `voice_reply: false` to skip the spoken reply (voice in, text out). n8n sets it from a `VOICE_REPLY` constant in the **Audio to base64** node so it can be switched for testing without a deploy.
 - Audit: `tools_called` gains `transcribe_audio` and `speak_reply`, and the model column records the speech models used alongside the chat model.
 
 ### Storage
