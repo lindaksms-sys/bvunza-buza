@@ -108,18 +108,15 @@ caimex, claude, cloudflare-pages, deepseek, deno, n8n, openrouter, postgresql, r
 
 ## Gallery images
 
-Upload these from the `devpost/` folder, in this order. Devpost takes PNG up to 5 MB each.
+All ten are uploaded to Devpost with these captions. The files live in the `devpost/` folder (PNG or JPG, under 5 MB each) and `01-thumbnail.png` is the project thumbnail.
 
-1. `02-web-chat-kwa-gogo-menu.png`: the web chat answering "Ndiratidzei menu" in Shona with the category chips.
-2. `03-web-chat-kwa-gogo-dishes.png`: the mains with prices as tappable chips.
-3. `04-web-chat-kwa-gogo-order.png`: a confirmed pickup order with the EcoCash merchant code and amount.
-4. `05-web-chat-mai-tino-confirm.png`: the salon reading back cornrows with Nomsa before booking.
-5. `06-web-chat-mai-tino-booked.png`: the appointment card with stylist, duration and customer name.
-6. `07-qr-poster-kwa-gogo.png`: the printable QR poster.
-
-Still to add from your own phone and dashboard (these need a signed-in account or the real WhatsApp line):
-
-7. Phone screenshot of the WhatsApp chat with the dish list and the Pickup / Delivery buttons.
-8. Phone screenshot of the TINO chat with the free time slots and the "Yes, book it" button.
-9. Dashboard kitchen board with an order on it.
-10. Dashboard Appointments page for Mai Tino showing the stylist badge.
+1. `02-web-chat-kwa-gogo-menu.png`: web chat answering "Ndiratidzei menu" in Shona, with the menu categories as tappable chips.
+2. `03-web-chat-kwa-gogo-dishes.png`: Kwa Gogo mains with prices, each one a chip so the customer taps instead of typing.
+3. `04-web-chat-kwa-gogo-order.png`: a confirmed pickup order with the EcoCash merchant code and the exact amount to pay.
+4. `05-web-chat-mai-tino-confirm.png`: Mai Tino Hair Studio reading back cornrows with Nomsa before it books anything.
+5. `06-web-chat-mai-tino-booked.png`: the appointment card: stylist, how long the chair is taken and who it is for.
+6. `07-qr-poster-kwa-gogo.png`: the printable QR poster that sends walk-in customers to the web chat or the WhatsApp line.
+7. WhatsApp phone screenshot (not in the repo): the salon refuses a Sunday, lists Nomsa's free times as a tap list and books Gel nails with one tap on "Yes, book it".
+8. WhatsApp phone screenshot (not in the repo): a Shona order, including a voice note, read back with delivery fee and total before it lands on the kitchen board as order 102.
+9. `08-dashboard-kitchen-board.png`: the restaurant's kitchen board: orders arrive live and move from New to Preparing to Ready with one tap.
+10. `09-dashboard-appointments.jpg`: Mai Tino's Appointments page: time, service, duration, stylist and whether the customer has arrived.
