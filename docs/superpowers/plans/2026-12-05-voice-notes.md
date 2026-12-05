@@ -73,6 +73,22 @@
 - [x] Export the full workflow to the new backup file, replace the verify token literal with `REPLACE_WITH_YOUR_META_VERIFY_TOKEN`, delete the old backup.
 - [x] Commit.
 
+### Task 3b: OpenRouter fallback for speech (added 5 December 2026)
+
+**Files:**
+- Create: `supabase/migrations/20261205180000_openrouter_key.sql`
+- Modify: `supabase/functions/chat/index.ts`
+
+CAIMEX speech returns 403 on the free tier, so OpenRouter's audio endpoints become the last attempt in both directions. CAIMEX stays first because its models are hosted in Zimbabwe.
+
+- [x] `public.openrouter_key()` reads `OPENROUTER_API_KEY` from `private.secrets`, security definer, execute granted to `service_role` only. Applied to the project.
+- [x] `transcribe()`: after the CAIMEX attempts, `openai/whisper-large-v3` through `https://openrouter.ai/api/v1/audio/transcriptions` (same multipart form), with the menu prompt then without. Skipped when the key is absent.
+- [x] `speak()`: after the CAIMEX attempts, `elevenlabs/eleven-v4-turbo` voice `sarah` as `mp3` through `https://openrouter.ai/api/v1/audio/speech`, with `provider.options.elevenlabs.language_code` then without. Skipped for Ndebele (no OpenRouter voice lists it) and when the key is absent.
+- [x] Audit `model` shows `stt:openrouter:...` or `tts:openrouter:...` when the fallback answered.
+- [x] Deploy (v9) and verify a text-only request and the voice sample without a key: both unchanged.
+- [ ] Insert the key from the Supabase SQL editor: `insert into private.secrets (name, value) values ('OPENROUTER_API_KEY', '<key>');` then rerun the voice sample and expect a transcript and an `mp3` `voice_reply_url`.
+- [x] Commit.
+
 ### Task 4: Delivery check
 
 - [ ] The user sends GOGO, then a Shona voice note, from a real phone. Expected: a voice reply, then text and buttons; the Inbox shows `🎤 <transcript>`.

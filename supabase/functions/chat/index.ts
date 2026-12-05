@@ -9,6 +9,11 @@ const STT_URL = "https://api.caimex.ai/v1/audio/transcriptions";
 const TTS_URL = "https://api.caimex.ai/v1/audio/speech";
 const STT = "languages-lab-stt-large-1.3", STT_FALLBACK = "whisper-1";
 const TTS = "languages-lab-tts-large-1.3", TTS_FALLBACK = "gpt-4o-mini-tts";
+// OpenRouter is the fallback when CAIMEX can't serve speech. Its models run abroad, so it stays behind the Zimbabwe-hosted ones.
+const OR_STT_URL = "https://openrouter.ai/api/v1/audio/transcriptions";
+const OR_TTS_URL = "https://openrouter.ai/api/v1/audio/speech";
+const OR_STT = "openai/whisper-large-v3";
+const OR_TTS = "elevenlabs/eleven-v4-turbo", OR_VOICE = "sarah";
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -23,6 +28,15 @@ async function key() {
   if (error || !data) throw new Error("CAIMEX key missing");
   cachedKey = data as string;
   return cachedKey;
+}
+// The OpenRouter key is optional: without it the fallback attempts are simply skipped.
+let cachedOrKey: string | null = null;
+async function openrouterKey(): Promise<string | null> {
+  if (cachedOrKey) return cachedOrKey;
+  const { data, error } = await db.rpc("openrouter_key");
+  if (error) { console.error("openrouter_key", error.message); return null; }
+  cachedOrKey = (data as string | null) || null;
+  return cachedOrKey;
 }
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
@@ -40,10 +54,15 @@ const EXT: Record<string, string> = { "audio/ogg": "ogg", "audio/opus": "ogg", "
 async function transcribe(bytes: Uint8Array, mime: string, hint: string): Promise<{ text: string; model: string }> {
   const k = await key();
   // The free tier may only allow the auto aliases, so they come right after the Zimbabwe-hosted model.
-  const attempts: Array<{ model: string; prompt: boolean }> = [
+  const attempts: Array<{ model: string; prompt: boolean; url: string; auth: string; label: string }> = [
     { model: STT, prompt: true }, { model: "auto-stt", prompt: true }, { model: "stt", prompt: true },
     { model: STT_FALLBACK, prompt: true }, { model: "auto-stt", prompt: false },
-  ];
+  ].map((a) => ({ ...a, url: STT_URL, auth: k, label: a.model }));
+  // OpenRouter takes the same OpenAI-style form. Whisper there knows Shona and English; Ndebele is detected as a neighbour and comes out rough.
+  const ok = await openrouterKey();
+  if (ok) {
+    for (const prompt of [true, false]) attempts.push({ model: OR_STT, prompt, url: OR_STT_URL, auth: ok, label: `openrouter:${OR_STT}` });
+  }
   let lastErr = "";
   for (const a of attempts) {
     try {
@@ -52,12 +71,12 @@ async function transcribe(bytes: Uint8Array, mime: string, hint: string): Promis
       form.append("file", new Blob([bytes], { type: mime }), `voice.${EXT[mime] ?? "ogg"}`);
       form.append("response_format", "json");
       if (a.prompt && hint) form.append("prompt", hint.slice(0, 800));
-      const r = await fetch(STT_URL, { method: "POST", headers: { Authorization: `Bearer ${k}` }, body: form });
-      if (!r.ok) throw new Error(`${a.model}${a.prompt ? "+prompt" : ""} ${r.status} ${(await r.text()).slice(0, 200)}`);
+      const r = await fetch(a.url, { method: "POST", headers: { Authorization: `Bearer ${a.auth}` }, body: form });
+      if (!r.ok) throw new Error(`${a.label}${a.prompt ? "+prompt" : ""} ${r.status} ${(await r.text()).slice(0, 200)}`);
       const raw = await r.text();
       let text = raw;
       try { text = String(JSON.parse(raw).text ?? ""); } catch { /* plain text reply */ }
-      return { text: text.trim().slice(0, 2000), model: a.model };
+      return { text: text.trim().slice(0, 2000), model: a.label };
     } catch (e) { lastErr = String(e).slice(0, 200); console.error("transcribe failed", lastErr); }
   }
   throw new Error(lastErr || "transcription failed");
@@ -114,31 +133,43 @@ function wavToMp3(wav: Uint8Array): Uint8Array {
 async function speak(text: string, lang: "sn" | "nd" | "en"): Promise<{ bytes: Uint8Array; mime: string; ext: string; model: string }> {
   const k = await key();
   const input = text.replace(/\*\*?/g, "").replace(/[_~`]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\s+\n/g, "\n").trim().slice(0, 1500);
-  const attempts: Array<{ model: string; fmt: string; lang: boolean }> = [
-    { model: TTS, fmt: "opus", lang: true }, { model: TTS, fmt: "mp3", lang: true }, { model: TTS, fmt: "wav", lang: true },
-    { model: TTS, fmt: "wav", lang: false }, { model: "auto-tts", fmt: "mp3", lang: true }, { model: "tts", fmt: "mp3", lang: true },
-    { model: "auto-tts", fmt: "mp3", lang: false }, { model: TTS_FALLBACK, fmt: "opus", lang: false }, { model: TTS_FALLBACK, fmt: "mp3", lang: false },
+  type Attempt = { label: string; model: string; url: string; auth: string; body: Record<string, unknown> };
+  const cx = (model: string, fmt: string, withLang: boolean): Attempt => ({
+    label: `${model}/${fmt}`, model, url: TTS_URL, auth: k,
+    body: { model, input, response_format: fmt, stream: false, ...(withLang ? { language: lang } : {}), ...(model === TTS_FALLBACK ? { voice: "alloy" } : {}) },
+  });
+  const attempts: Attempt[] = [
+    cx(TTS, "opus", true), cx(TTS, "mp3", true), cx(TTS, "wav", true), cx(TTS, "wav", false),
+    cx("auto-tts", "mp3", true), cx("tts", "mp3", true), cx("auto-tts", "mp3", false),
+    cx(TTS_FALLBACK, "opus", false), cx(TTS_FALLBACK, "mp3", false),
   ];
+  // OpenRouter's ElevenLabs voice speaks Shona and English. No model there lists Ndebele, so a Ndebele reply stays text only.
+  const ok = await openrouterKey();
+  if (ok && lang !== "nd") {
+    const or = (extra: Record<string, unknown>): Attempt => ({
+      label: `openrouter:${OR_TTS}`, model: `openrouter:${OR_TTS}`, url: OR_TTS_URL, auth: ok,
+      body: { model: OR_TTS, input, voice: OR_VOICE, response_format: "mp3", ...extra },
+    });
+    attempts.push(or({ provider: { options: { elevenlabs: { language_code: lang } } } }), or({}));
+  }
   let lastErr = "";
   for (const a of attempts) {
     try {
-      const body: Record<string, unknown> = { model: a.model, input, response_format: a.fmt, stream: false };
-      if (a.lang) body.language = lang;
-      if (a.model === TTS_FALLBACK) body.voice = "alloy";
-      const r = await fetch(TTS_URL, { method: "POST", headers: { Authorization: `Bearer ${k}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!r.ok) throw new Error(`${a.model}/${a.fmt} ${r.status} ${(await r.text()).slice(0, 200)}`);
+      const r = await fetch(a.url, { method: "POST", headers: { Authorization: `Bearer ${a.auth}`, "Content-Type": "application/json" }, body: JSON.stringify(a.body) });
+      if (!r.ok) throw new Error(`${a.label} ${r.status} ${(await r.text()).slice(0, 200)}`);
       let bytes = new Uint8Array(await r.arrayBuffer());
-      if (bytes.length < 200) throw new Error(`${a.model}/${a.fmt} gave no audio`);
+      if (bytes.length < 200) throw new Error(`${a.label} gave no audio`);
       // Trust the bytes over the header: Ogg starts "OggS", WAV "RIFF", MP3 "ID3" or a frame sync.
       const head = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
       let mime = "";
       if (head === "OggS") mime = "audio/ogg";
       else if (head === "RIFF") { bytes = wavToMp3(bytes); mime = "audio/mpeg"; }
       else if (head.startsWith("ID3") || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0)) mime = "audio/mpeg";
-      else throw new Error(`${a.model}/${a.fmt} gave an unknown format (${(r.headers.get("content-type") ?? "").slice(0, 40)})`);
+      else throw new Error(`${a.label} gave an unknown format (${(r.headers.get("content-type") ?? "").slice(0, 40)})`);
       return { bytes, mime, ext: EXT[mime], model: a.model };
     } catch (e) { lastErr = String(e).slice(0, 200); console.error("speak failed", lastErr); }
   }
+  if (ok && lang === "nd") lastErr += " | OpenRouter skipped: no Ndebele voice";
   throw new Error(lastErr || "speech failed");
 }
 
