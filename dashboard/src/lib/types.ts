@@ -15,6 +15,19 @@ export type Business = {
   languages: string[]
   whatsapp_keyword: string | null
   active: boolean
+  /** Opening hours keyed by ISO weekday ('1' is Monday); a missing day is closed. */
+  hours: Record<string, [string, string]> | null
+}
+
+export const isSalon = (b: Business | null | undefined) => b?.kind === 'salon'
+
+export type Staff = {
+  id: string
+  business_id: string
+  name: string
+  active: boolean
+  sort: number
+  created_at: string
 }
 
 export type Membership = { role: 'owner' | 'staff'; business: Business }
@@ -63,6 +76,10 @@ export type Booking = {
   status: BookingStatus
   notes: string | null
   created_at: string
+  staff_id: string | null
+  menu_item_id: string | null
+  service_name: string | null
+  ends_at: string | null
 }
 
 export type ConversationStatus = 'ai' | 'handoff' | 'human' | 'closed'
@@ -102,6 +119,8 @@ export type MenuItem = {
   available: boolean
   sort: number | null
   created_at: string
+  /** How long a salon service takes, in minutes. Null for dishes. */
+  duration_min: number | null
 }
 
 export type AuditRow = {

@@ -25,6 +25,15 @@ export function harareDayStart(offsetDays = 0): Date {
   return start
 }
 
+/** A service length: "45 min", "1 h", "1 h 30", "4 h". */
+export function fmtDuration(min: number): string {
+  const m = Math.max(0, Math.round(min))
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60)
+  const rest = m % 60
+  return rest ? `${h} h ${String(rest).padStart(2, '0')}` : `${h} h`
+}
+
 export function timeAgo(iso: string | null | undefined): string {
   if (!iso) return ''
   const diff = Math.max(0, Date.now() - new Date(iso).getTime())

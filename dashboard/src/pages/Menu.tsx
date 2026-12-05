@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { supabase } from '../lib/supabase'
 import { useBusiness } from '../app/BusinessProvider'
 import { useRealtime, applyChange } from '../lib/realtime'
-import { money } from '../lib/format'
-import type { MenuItem } from '../lib/types'
+import { fmtDuration, money } from '../lib/format'
+import { isSalon, type MenuItem } from '../lib/types'
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorBox, Field, Loading, Modal, PageTitle, inputClass } from '../components/ui'
 
 type Draft = {
@@ -16,9 +16,10 @@ type Draft = {
   tags: string
   available: boolean
   sort: string
+  duration_min: string
 }
 
-const emptyDraft: Draft = { category: '', name: '', name_sn: '', name_nd: '', description: '', price_usd: '', tags: '', available: true, sort: '0' }
+const emptyDraft: Draft = { category: '', name: '', name_sn: '', name_nd: '', description: '', price_usd: '', tags: '', available: true, sort: '0', duration_min: '' }
 
 function toDraft(m: MenuItem): Draft {
   return {
@@ -31,6 +32,7 @@ function toDraft(m: MenuItem): Draft {
     tags: (m.tags ?? []).join(', '),
     available: m.available,
     sort: String(m.sort ?? 0),
+    duration_min: String(m.duration_min ?? ''),
   }
 }
 
@@ -84,17 +86,22 @@ export function Menu() {
 
   if (!business) return null
 
+  const salon = isSalon(business)
   const soldOut = items.filter((m) => !m.available).length
 
   return (
     <div>
-      <PageTitle title="Menu">
-        {soldOut > 0 && <Badge tone="red">{soldOut} sold out</Badge>}
+      <PageTitle title={salon ? 'Services' : 'Menu'}>
+        {soldOut > 0 && <Badge tone="red">{salon ? `${soldOut} unavailable` : `${soldOut} sold out`}</Badge>}
         <Button variant="primary" onClick={() => setEditing({ id: null, draft: { ...emptyDraft, category: categories[0] ?? '' } })}>
-          Add item
+          {salon ? 'Add service' : 'Add item'}
         </Button>
       </PageTitle>
-      <p className="text-ink-soft mb-5 -mt-2">The AI reads this list live. Mark something sold out and it stops offering it straight away.</p>
+      <p className="text-ink-soft mb-5 -mt-2">
+        {salon
+          ? 'The AI reads this list live. Mark a service unavailable and it stops offering it straight away.'
+          : 'The AI reads this list live. Mark something sold out and it stops offering it straight away.'}
+      </p>
 
       {error && (
         <div className="mb-4">
@@ -105,7 +112,10 @@ export function Menu() {
       {loading && !items.length ? (
         <Loading label="Loading the menu" />
       ) : items.length === 0 ? (
-        <EmptyState title="The menu is empty" hint="Add your first item so the AI has something to offer." />
+        <EmptyState
+          title={salon ? 'No services yet' : 'The menu is empty'}
+          hint={salon ? 'Add your first service so the AI has something to book.' : 'Add your first item so the AI has something to offer.'}
+        />
       ) : (
         <div className="space-y-8">
           {groups.map(([category, list]) => (
@@ -134,7 +144,10 @@ export function Menu() {
                         </div>
                       )}
                     </div>
-                    <p className="text-xl font-bold tabular-nums">{money(m.price_usd)}</p>
+                    <p className="text-xl font-bold tabular-nums">
+                      {money(m.price_usd)}
+                      {salon && m.duration_min != null && <span className="ml-2 text-sm font-semibold text-ink-soft">{fmtDuration(m.duration_min)}</span>}
+                    </p>
                     <label className="inline-flex items-center gap-2 cursor-pointer select-none">
                       <input type="checkbox" className="sr-only" checked={m.available} onChange={() => toggle(m)} />
                       <span
@@ -143,7 +156,9 @@ export function Menu() {
                       >
                         <span className={`absolute top-1 h-5 w-5 rounded-full bg-paper transition-transform ${m.available ? 'translate-x-6' : 'translate-x-1'}`} />
                       </span>
-                      <span className={`text-sm font-semibold w-16 ${m.available ? 'text-green' : 'text-red'}`}>{m.available ? 'Available' : 'Sold out'}</span>
+                      <span className={`text-sm font-semibold w-20 ${m.available ? 'text-green' : 'text-red'}`}>
+                        {m.available ? 'Available' : salon ? 'Unavailable' : 'Sold out'}
+                      </span>
                     </label>
                     <div className="flex gap-1">
                       <Button size="sm" onClick={() => setEditing({ id: m.id, draft: toDraft(m) })}>
@@ -164,9 +179,10 @@ export function Menu() {
       {editing && (
         <ItemForm
           key={editing.id ?? 'new'}
-          title={editing.id ? 'Edit item' : 'Add item'}
+          title={editing.id ? (salon ? 'Edit service' : 'Edit item') : salon ? 'Add service' : 'Add item'}
           initial={editing.draft}
           categories={categories}
+          salon={salon}
           onClose={() => setEditing(null)}
           onSave={async (d) => {
             const row = {
@@ -180,6 +196,7 @@ export function Menu() {
               tags: d.tags.split(',').map((t) => t.trim()).filter(Boolean),
               available: d.available,
               sort: Number(d.sort) || 0,
+              duration_min: d.duration_min.trim() === '' ? null : Number(d.duration_min),
             }
             const q = editing.id ? supabase.from('menu_items').update(row).eq('id', editing.id) : supabase.from('menu_items').insert(row)
             const { error } = await q
@@ -193,9 +210,13 @@ export function Menu() {
 
       <ConfirmDialog
         open={deleteId !== null}
-        title={`Delete ${items.find((m) => m.id === deleteId)?.name ?? 'this item'}?`}
-        body="It disappears from the menu and the AI stops offering it. Past orders keep their item names."
-        confirmLabel="Delete item"
+        title={`Delete ${items.find((m) => m.id === deleteId)?.name ?? (salon ? 'this service' : 'this item')}?`}
+        body={
+          salon
+            ? 'It disappears from the services list and the AI stops offering it. Past appointments keep their service names.'
+            : 'It disappears from the menu and the AI stops offering it. Past orders keep their item names.'
+        }
+        confirmLabel={salon ? 'Delete service' : 'Delete item'}
         onCancel={() => setDeleteId(null)}
         onConfirm={async () => {
           const id = deleteId
@@ -217,12 +238,14 @@ function ItemForm({
   title,
   initial,
   categories,
+  salon,
   onClose,
   onSave,
 }: {
   title: string
   initial: Draft
   categories: string[]
+  salon: boolean
   onClose: () => void
   onSave: (d: Draft) => Promise<string | null>
 }) {
@@ -237,6 +260,8 @@ function ItemForm({
   if (!d.name.trim()) problems.push('Name is required')
   if (!d.category.trim()) problems.push('Category is required')
   if (d.price_usd.trim() === '' || !Number.isFinite(price) || price < 0) problems.push('Price must be 0 or more')
+  const duration = Number(d.duration_min)
+  if (salon && (d.duration_min.trim() === '' || !Number.isFinite(duration) || duration < 15)) problems.push('Duration must be 15 minutes or more')
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -276,6 +301,11 @@ function ItemForm({
         <Field label="Price (USD)">
           <input className={inputClass} type="number" min={0} step="0.01" inputMode="decimal" value={d.price_usd} onChange={(e) => set('price_usd', e.target.value)} required />
         </Field>
+        {salon && (
+          <Field label="Takes (minutes)" hint="How long the stylist is busy, for example 90">
+            <input className={inputClass} type="number" min={15} step={15} inputMode="numeric" value={d.duration_min} onChange={(e) => set('duration_min', e.target.value)} required />
+          </Field>
+        )}
         <Field label="Sort order" hint="Lower numbers show first">
           <input className={inputClass} type="number" step="1" value={d.sort} onChange={(e) => set('sort', e.target.value)} />
         </Field>
@@ -286,7 +316,7 @@ function ItemForm({
         </div>
         <label className="sm:col-span-2 inline-flex items-center gap-2">
           <input type="checkbox" checked={d.available} onChange={(e) => set('available', e.target.checked)} className="h-5 w-5 accent-green" />
-          <span className="font-semibold">Available to order</span>
+          <span className="font-semibold">{salon ? 'Available to book' : 'Available to order'}</span>
         </label>
         {(error || problems.length > 0) && (
           <p className="sm:col-span-2 rounded-xl bg-red-soft text-red px-3 py-2 text-sm" role="alert">
@@ -296,7 +326,7 @@ function ItemForm({
         <div className="sm:col-span-2 flex justify-end gap-2">
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" disabled={busy || problems.length > 0}>
-            {busy ? 'Saving' : 'Save item'}
+            {busy ? 'Saving' : salon ? 'Save service' : 'Save item'}
           </Button>
         </div>
       </form>

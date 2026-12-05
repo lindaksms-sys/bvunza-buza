@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider, useAuth } from './AuthProvider'
-import { BusinessProvider } from './BusinessProvider'
+import { BusinessProvider, useBusiness } from './BusinessProvider'
+import { isSalon } from '../lib/types'
 import { Shell } from '../components/Shell'
 import { Loading } from '../components/ui'
 import { SignIn } from '../pages/SignIn'
@@ -12,6 +13,12 @@ import { Safety } from '../pages/Safety'
 import { Chat } from '../pages/Chat'
 import { Poster } from '../pages/Poster'
 
+/** The first page: a salon lands on its appointments, everyone else on orders. */
+function Home() {
+  const { business } = useBusiness()
+  return isSalon(business) ? <Navigate to="/bookings" replace /> : <Orders />
+}
+
 /** Staff pages: everything behind sign-in and a business membership. */
 function Staff() {
   const { session, loading } = useAuth()
@@ -21,7 +28,7 @@ function Staff() {
     <BusinessProvider>
       <Routes>
         <Route element={<Shell />}>
-          <Route index element={<Orders />} />
+          <Route index element={<Home />} />
           <Route path="bookings" element={<Bookings />} />
           <Route path="inbox" element={<Inbox />} />
           <Route path="inbox/:conversationId" element={<Inbox />} />
