@@ -91,7 +91,16 @@ CAIMEX speech returns 403 on the free tier, so OpenRouter's audio endpoints beco
 
 ### Task 4: Delivery check
 
-- [ ] The user sends GOGO, then a Shona voice note, from a real phone. Expected: a voice reply, then text and buttons; the Inbox shows `🎤 <transcript>`.
-- [ ] Set `VOICE_REPLY = false` in `Audio to base64` on request for the voice in, text out test.
-- [ ] Read the n8n execution and the function logs for the run; fix anything found; recommit.
-- [ ] Open the PR (the user merges).
+- [x] The user sends GOGO, then a Shona voice note, from a real phone. Expected: a voice reply, then text and buttons; the Inbox shows `🎤 <transcript>`. (Done 5 December 2026: voice reply arrived, then the text and buttons. The whole turn took 21 s, of which the spoken reply was most.)
+- [x] Set `VOICE_REPLY = false` in `Audio to base64` on request for the voice in, text out test. (Done 5 December 2026: the same voice note answered in 5 s with text and buttons.)
+- [x] Read the n8n execution and the function logs for the run; fix anything found; recommit. (Execution 16549 and the function logs matched: no speech attempt, nothing to fix.)
+- [x] Open the PR (the user merges).
+
+## Decision, 5 December 2026
+
+Voice in stays on. Voice out stays off (`VOICE_REPLY = false` on the live node and in the backup) because a spoken reply added about 16 s to each turn and the demo needs the fastest reply possible.
+
+## Parked for later
+
+- Faster spoken replies: stream the text first and send the audio after, or a quicker voice than ElevenLabs through OpenRouter, or the CAIMEX voice once the workspace has credits.
+- Phone calls: a customer rings the business line and the same assistant answers.

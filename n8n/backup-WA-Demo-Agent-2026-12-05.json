@@ -3850,7 +3850,7 @@
         -520
       ],
       "parameters": {
-        "jsCode": "// The voice note bytes go to the chat function as base64; the CAIMEX key stays on the server side.\n// Switch for testing: true sends a spoken reply as well, false is voice in, text out.\nconst VOICE_REPLY = true;\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst meta = $('Read message').first().json.audio || {};\nconst bin = ($input.first().binary || {}).data || {};\nconst mime = String(meta.mime_type || bin.mimeType || 'audio/ogg').split(';')[0].trim().toLowerCase();\nreturn [{ json: { audio: { base64: buf.toString('base64'), mime_type: mime }, voice_reply: VOICE_REPLY, bytes: buf.length } }];"
+        "jsCode": "// The voice note bytes go to the chat function as base64; the CAIMEX key stays on the server side.\n// Switch for testing: true sends a spoken reply as well, false is voice in, text out.\nconst VOICE_REPLY = false;\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst meta = $('Read message').first().json.audio || {};\nconst bin = ($input.first().binary || {}).data || {};\nconst mime = String(meta.mime_type || bin.mimeType || 'audio/ogg').split(';')[0].trim().toLowerCase();\nreturn [{ json: { audio: { base64: buf.toString('base64'), mime_type: mime }, voice_reply: VOICE_REPLY, bytes: buf.length } }];"
       }
     }
   ],
