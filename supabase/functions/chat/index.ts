@@ -556,10 +556,12 @@ async function runTool(name: string, args: any, ctx: any) {
     if (at < Date.now()) return { ok: false, error: "That time is in the past" };
     if (at < Date.now() + SLOT_MIN * 60000) return { ok: false, error: "Too soon, offer a later time" };
     if (at < hmToMs(date, hours[0]) || at + dur > hmToMs(date, hours[1])) return { ok: false, error: "Outside opening hours, offer a time that fits" };
+    if ((at - hmToMs(date, hours[0])) % (SLOT_MIN * 60000) !== 0) return { ok: false, error: "Times are on the half hour, offer the nearest from find_slots" };
     // The stylist comes from an id, a name, or whoever is free first: tool results don't survive into later turns.
     let chosen: any = null;
     if (args.staff_id) { chosen = byId(args.staff_id); if (!chosen) return { ok: false, error: "Unknown stylist, offer the list" }; }
-    else if (args.staff_name) { const n = String(args.staff_name).trim().toLowerCase(); chosen = all.find((s) => String(s.name).toLowerCase() === n); if (!chosen) return { ok: false, error: "Unknown stylist, offer the list" }; }
+    // "Any stylist" (or its Shona and Ndebele forms) is the tapped chip, not a name: no preference.
+    else if (args.staff_name && !/^(any|chero|loba)/i.test(String(args.staff_name).trim())) { const n = String(args.staff_name).trim().toLowerCase(); chosen = all.find((s) => String(s.name).toLowerCase() === n); if (!chosen) return { ok: false, error: "Unknown stylist, offer the list" }; }
     const free = await freeStarts(b, service, chosen ? [chosen] : all, date, at);
     const hit = free.find((s) => s.ms === at);
     if (!hit) return { ok: false, error: "That time has just been taken, offer another" };
