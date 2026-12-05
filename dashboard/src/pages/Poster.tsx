@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
-import { QRCodeSVG } from 'qrcode.react'
+import { QRCodeCanvas } from 'qrcode.react'
 import { fetchPublicBusiness, WHATSAPP_LINE, type PublicBusiness } from '../lib/public'
 import { Button, Loading } from '../components/ui'
 
@@ -40,22 +40,31 @@ export function Poster() {
         className="mx-auto bg-cream text-ink flex flex-col overflow-hidden print:shadow-none shadow-xl"
         style={{ width: '210mm', height: '297mm' }}
       >
-        <div className="bg-clay text-paper px-[14mm] pt-[14mm] pb-[10mm]">
+        <div className="bg-clay text-paper px-[14mm] pt-[10mm] pb-[8mm]">
           <p className="text-[6mm] font-semibold opacity-90">Bvunza Buza · Ask us anything</p>
-          <h1 className="text-[16mm] leading-[1] font-extrabold mt-[3mm]">{business.name}</h1>
+          <h1 className="text-[14mm] leading-[1.05] font-extrabold mt-[2mm]">{business.name}</h1>
           {business.address && <p className="text-[5mm] mt-[3mm] opacity-90">{business.address}</p>}
         </div>
 
-        <div className="flex-1 px-[14mm] py-[10mm] flex flex-col items-center text-center">
+        <div className="flex-1 min-h-0 px-[14mm] py-[7mm] flex flex-col items-center text-center">
           <p className="text-[9mm] leading-[1.15] font-bold max-w-[160mm]">
             Scan to order or book in Shona, Ndebele or English
           </p>
-          <div className="mt-[8mm] rounded-[6mm] bg-paper border-[1.5mm] border-green p-[6mm]">
-            <QRCodeSVG value={chatUrl} size={340} level="M" bgColor="#FFFBF3" fgColor="#1F4D3A" marginSize={0} />
+          <div className="mt-[6mm] rounded-[6mm] bg-paper border-[1.5mm] border-green p-[5mm]">
+            {/* Drawn at high resolution and scaled by CSS, so no module is lost to pixel snapping on screen or in print. */}
+            <QRCodeCanvas
+              value={chatUrl}
+              size={1024}
+              level="M"
+              bgColor="#FFFBF3"
+              fgColor="#1F4D3A"
+              marginSize={1}
+              style={{ width: '78mm', height: '78mm', display: 'block' }}
+            />
           </div>
           <p className="mt-[4mm] text-[4.5mm] text-ink-soft">{chatUrl.replace(/^https?:\/\//, '')}</p>
 
-          <div className="mt-[8mm] grid grid-cols-3 gap-[4mm] w-full max-w-[170mm] text-[4.5mm]">
+          <div className="mt-[6mm] grid grid-cols-3 gap-[4mm] w-full max-w-[170mm] text-[4.5mm]">
             <div className="rounded-[4mm] bg-paper border border-line p-[4mm]">
               <p className="font-bold">Ndiratidzei menu</p>
               <p className="text-ink-soft">Shona</p>
@@ -71,14 +80,14 @@ export function Poster() {
           </div>
         </div>
 
-        <div className="bg-green text-paper px-[14mm] py-[10mm]">
+        <div className="bg-green text-paper px-[14mm] py-[7mm]">
           <p className="text-[6mm] font-bold">Prefer WhatsApp?</p>
           <p className="text-[5.5mm] mt-[2mm] leading-snug">
             WhatsApp <span className="font-extrabold tabular-nums">{WHATSAPP_LINE}</span> and start your message with{' '}
             <span className="font-extrabold">{keyword}</span>
           </p>
           {business.opening_hours && <p className="text-[4.5mm] mt-[4mm] opacity-90">Open: {business.opening_hours}</p>}
-          <p className="text-[3.5mm] mt-[4mm] opacity-75">Powered by Bvunza Buza on CAIMEX. Please don’t share ID numbers, card numbers or PINs in chat.</p>
+          <p className="text-[3.5mm] mt-[3mm] opacity-75">Powered by Bvunza Buza on CAIMEX. Please don’t share ID numbers, card numbers or PINs in chat.</p>
         </div>
       </div>
     </div>
