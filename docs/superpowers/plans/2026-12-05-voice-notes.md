@@ -34,8 +34,8 @@
 - Create: `supabase/migrations/20261205120000_voice_replies_bucket.sql`
 
 - [x] Apply the migration to project `atnxrmfcmpslqsebyjgh` (MCP `apply_migration`, name `voice_replies_bucket`).
-- [ ] Verify: `select id, public from storage.buckets where id = 'voice-replies'` returns one row with `public = true`.
-- [ ] Commit.
+- [x] Verify: `select id, public from storage.buckets where id = 'voice-replies'` returns one row with `public = true`.
+- [x] Commit.
 
 ### Task 2: Chat function, audio in and voice out
 
@@ -48,16 +48,16 @@
 - New functions: `transcribe(bytes: Uint8Array, mime: string, hint: string): Promise<{ text: string; model: string }>`, `speak(text: string, lang: "sn" | "nd" | "en"): Promise<{ bytes: Uint8Array; mime: string; ext: string; model: string } | null>`, `guessLang(text: string): "sn" | "nd" | "en"`.
 - Constants: `STT = "languages-lab-stt-large-1.3"`, `STT_FALLBACK = "whisper-1"`, `TTS = "languages-lab-tts-large-1.3"`, `TTS_FALLBACK = "gpt-4o-mini-tts"`, `MAX_AUDIO_BYTES = 5 * 1024 * 1024`.
 
-- [ ] Parse `audio`; when `text` is empty and `audio.base64` decodes to 1 byte or more, transcribe (STT, then STT_FALLBACK on any error) with `prompt` = the business's menu names joined by ", ". Push `transcribe_audio` to `called`.
-- [ ] Empty transcript: store customer message `🎤 (voice note, nothing heard)`, reply with the fixed three-language line, insert the ai message and audit (`ok: false`, `error: "empty transcript"`), return 200 with `transcript: ""`.
-- [ ] Store the customer message as `🎤 ` + transcript. Add to the system prompt, after LANGUAGE: "Messages starting with 🎤 were voice notes transcribed automatically and may contain small spelling mistakes; read them generously."
-- [ ] After the reply is final, when `ctx.handoff` is false, the turn came from audio and `voice_reply !== false`: `speak(reply, guessLang(reply))`, trying `response_format` "opus" then "mp3" on TTS, then TTS_FALLBACK with "opus" then "mp3". Upload to `voice-replies/{conv.id}/{Date.now()}.{ext}` with the mime type, `getPublicUrl`, return it. Push `speak_reply` to `called`. On any failure set `voice_reply_url: null` and append `speech: <error>` to the audit `error` without flipping `ok`.
-- [ ] Audit `model` becomes `"<chat model> + stt:<stt model> + tts:<tts model>"` when those ran.
-- [ ] Deploy (MCP `deploy_edge_function`, `verify_jwt: false`, as today).
-- [ ] Verify with the scratchpad sample (`sample-en.ogg`, base64) as `channel: "web"`, `business: "kwa-gogo"`, `customer_ref: "voice-test-<time>"`: the response has a transcript mentioning sadza, a reply and a `voice_reply_url` that downloads with `ffprobe` showing an audio stream.
-- [ ] Verify a text-only request is unchanged: same body with `text: "Hello"` and no audio returns a reply and `voice_reply_url: null`.
-- [ ] Verify `voice_reply: false` with audio returns `voice_reply_url: null` and a reply.
-- [ ] Commit.
+- [x] Parse `audio`; when `text` is empty and `audio.base64` decodes to 1 byte or more, transcribe (STT, then STT_FALLBACK on any error) with `prompt` = the business's menu names joined by ", ". Push `transcribe_audio` to `called`.
+- [x] Empty transcript: store customer message `🎤 (voice note, nothing heard)`, reply with the fixed three-language line, insert the ai message and audit (`ok: false`, `error: "empty transcript"`), return 200 with `transcript: ""`.
+- [x] Store the customer message as `🎤 ` + transcript. Add to the system prompt, after LANGUAGE: "Messages starting with 🎤 were voice notes transcribed automatically and may contain small spelling mistakes; read them generously."
+- [x] After the reply is final, when `ctx.handoff` is false, the turn came from audio and `voice_reply !== false`: `speak(reply, guessLang(reply))`, trying `response_format` "opus" then "mp3" on TTS, then TTS_FALLBACK with "opus" then "mp3". Upload to `voice-replies/{conv.id}/{Date.now()}.{ext}` with the mime type, `getPublicUrl`, return it. Push `speak_reply` to `called`. On any failure set `voice_reply_url: null` and append `speech: <error>` to the audit `error` without flipping `ok`.
+- [x] Audit `model` becomes `"<chat model> + stt:<stt model> + tts:<tts model>"` when those ran.
+- [x] Deploy (MCP `deploy_edge_function`, `verify_jwt: false`, as today).
+- [ ] (Blocked on 5 December 2026: every CAIMEX speech model returns 403 on the free tier, so the function falls back to the "couldn't hear" reply. Retest once the workspace has credits.) Verify with the scratchpad sample (`sample-en.ogg`, base64) as `channel: "web"`, `business: "kwa-gogo"`, `customer_ref: "voice-test-<time>"`: the response has a transcript mentioning sadza, a reply and a `voice_reply_url` that downloads with `ffprobe` showing an audio stream.
+- [x] Verify a text-only request is unchanged: same body with `text: "Hello"` and no audio returns a reply and `voice_reply_url: null`.
+- [x] Verify `voice_reply: false` with audio returns `voice_reply_url: null` and a reply.
+- [x] Commit.
 
 ### Task 3: n8n live workflow and repo backup
 
@@ -65,13 +65,13 @@
 - Modify (live): workflow `Nqoms8nVSCYtvJ1u` nodes `Read message`, `Bvunza chat`, `Bvunza payloads`; new nodes `Voice note?`, `Get media URL`, `Download audio`, `Audio to base64`.
 - Replace: `n8n/backup-WA-Demo-Agent-2026-12-04.json` with `n8n/backup-WA-Demo-Agent-2026-12-05.json` (fresh export, verify token placeholder restored).
 
-- [ ] `Read message`: add `audio: msg.type === 'audio' && msg.audio ? { id: msg.audio.id, mime_type: msg.audio.mime_type, voice: !!msg.audio.voice } : null` to the returned json. Nothing else changes.
-- [ ] Rewire the `To Bvunza?` true output to `Voice note?` (IF on `$('Read message').first().json.audio`). True: `Get media URL` (GET `https://graph.facebook.com/v23.0/{{ audio.id }}`, header auth credential `E8v4RWVQO0g8XeGF`) then `Download audio` (GET `{{ $json.url }}`, same credential, response format file) then `Audio to base64` (Code: `VOICE_REPLY = true`; reads the binary with `this.helpers.getBinaryDataBuffer(0, 'data')`, returns `{ audio: { base64, mime_type }, voice_reply: VOICE_REPLY }`) then `Bvunza chat`. False: `Bvunza chat`.
-- [ ] `Bvunza chat` body: add `audio: $json.audio ?? undefined, voice_reply: $json.voice_reply ?? undefined`; timeout 120000.
-- [ ] `Bvunza payloads`: when `src.voice_reply_url` is set, push `{ ...base, type: 'audio', audio: { link: src.voice_reply_url } }` first.
-- [ ] Validate the workflow (MCP `n8n_validate_workflow`) and confirm it's still active.
-- [ ] Export the full workflow to the new backup file, replace the verify token literal with `REPLACE_WITH_YOUR_META_VERIFY_TOKEN`, delete the old backup.
-- [ ] Commit.
+- [x] `Read message`: add `audio: msg.type === 'audio' && msg.audio ? { id: msg.audio.id, mime_type: msg.audio.mime_type, voice: !!msg.audio.voice } : null` to the returned json. Nothing else changes.
+- [x] Rewire the `To Bvunza?` true output to `Voice note?` (IF on `$('Read message').first().json.audio`). True: `Get media URL` (GET `https://graph.facebook.com/v23.0/{{ audio.id }}`, header auth credential `E8v4RWVQO0g8XeGF`) then `Download audio` (GET `{{ $json.url }}`, same credential, response format file) then `Audio to base64` (Code: `VOICE_REPLY = true`; reads the binary with `this.helpers.getBinaryDataBuffer(0, 'data')`, returns `{ audio: { base64, mime_type }, voice_reply: VOICE_REPLY }`) then `Bvunza chat`. False: `Bvunza chat`.
+- [x] `Bvunza chat` body: add `audio: $json.audio ?? undefined, voice_reply: $json.voice_reply ?? undefined`; timeout 120000.
+- [x] `Bvunza payloads`: when `src.voice_reply_url` is set, push `{ ...base, type: 'audio', audio: { link: src.voice_reply_url } }` first.
+- [x] Validate the workflow (MCP `n8n_validate_workflow`) and confirm it's still active.
+- [x] Export the full workflow to the new backup file, replace the verify token literal with `REPLACE_WITH_YOUR_META_VERIFY_TOKEN`, delete the old backup.
+- [x] Commit.
 
 ### Task 4: Delivery check
 
