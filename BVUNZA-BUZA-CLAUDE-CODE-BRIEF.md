@@ -73,7 +73,7 @@ The endpoint already handles: redacting ID, card and PIN numbers; server-side pr
 > One-off setup: after I create my login on the sign-in page, give me the SQL to run in the Supabase SQL editor that links my user to both demo businesses as `owner`:
 > ```sql
 > insert into business_members (business_id, user_id, role)
-> select b.id, u.id, 'owner' from businesses b, auth.users u where u.email = 'linda@creativehauz.space'
+> select b.id, u.id, 'owner' from businesses b, auth.users u where u.email = 'you@example.com'
 > on conflict do nothing;
 > ```
 > When done, deploy to Cloudflare Pages as `bvunza-buza-dashboard` and give me the URL.
