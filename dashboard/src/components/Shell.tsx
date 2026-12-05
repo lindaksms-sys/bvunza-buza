@@ -5,15 +5,28 @@ import { primeChime } from '../lib/chime'
 import { useAuth } from '../app/AuthProvider'
 import { useBusiness } from '../app/BusinessProvider'
 import { Button, ErrorBox, Loading } from './ui'
-import type { AuditRow } from '../lib/types'
+import { isSalon, type AuditRow, type Business } from '../lib/types'
 
-const nav = [
-  { to: '/', label: 'Orders', end: true },
-  { to: '/bookings', label: 'Bookings' },
-  { to: '/inbox', label: 'Inbox' },
-  { to: '/menu', label: 'Menu' },
-  { to: '/safety', label: 'Safety log' },
-]
+type NavEntry = { to: string; label: string; end?: boolean }
+
+/** A salon books appointments and sells services; a restaurant takes orders and sells dishes. */
+function navFor(b: Business): NavEntry[] {
+  if (isSalon(b)) {
+    return [
+      { to: '/bookings', label: 'Appointments' },
+      { to: '/inbox', label: 'Inbox' },
+      { to: '/menu', label: 'Services' },
+      { to: '/safety', label: 'Safety log' },
+    ]
+  }
+  return [
+    { to: '/', label: 'Orders', end: true },
+    { to: '/bookings', label: 'Bookings' },
+    { to: '/inbox', label: 'Inbox' },
+    { to: '/menu', label: 'Menu' },
+    { to: '/safety', label: 'Safety log' },
+  ]
+}
 
 type AiState = { tone: 'green' | 'red' | 'neutral'; label: string; detail: string }
 
@@ -155,7 +168,7 @@ export function Shell() {
               </div>
             </div>
             <nav className="flex gap-1 overflow-x-auto -mb-px" aria-label="Sections">
-              {nav.map((n) => (
+              {navFor(business).map((n) => (
                 <NavLink
                   key={n.to}
                   to={n.to}
