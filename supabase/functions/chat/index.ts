@@ -1,8 +1,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { Mp3Encoder } from "npm:@breezystack/lamejs@1.2.7";
 
 const CAIMEX_URL = "https://api.caimex.ai/v1/chat/completions";
 const PRIMARY = "deepseek-v4-flash";
 const FALLBACK = "caimex/auto";
+// Voice notes: the Language Labs models are hosted in Zimbabwe and trained for Shona and Ndebele.
+const STT_URL = "https://api.caimex.ai/v1/audio/transcriptions";
+const TTS_URL = "https://api.caimex.ai/v1/audio/speech";
+const STT = "languages-lab-stt-large-1.3", STT_FALLBACK = "whisper-1";
+const TTS = "languages-lab-tts-large-1.3", TTS_FALLBACK = "gpt-4o-mini-tts";
+const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -18,6 +25,122 @@ async function key() {
   return cachedKey;
 }
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
+// ---- Voice notes ----
+// n8n downloads the WhatsApp audio with its own token and sends the bytes here as base64.
+function fromBase64(s: string): Uint8Array {
+  const bin = atob(s.replace(/^data:[^,]*,/, "").replace(/\s+/g, ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+const EXT: Record<string, string> = { "audio/ogg": "ogg", "audio/opus": "ogg", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/aac": "aac", "audio/wav": "wav", "audio/webm": "webm", "audio/amr": "amr" };
+
+// Transcribe with the Shona and Ndebele model first; the dish names steer the spelling where the model takes a prompt.
+async function transcribe(bytes: Uint8Array, mime: string, hint: string): Promise<{ text: string; model: string }> {
+  const k = await key();
+  // The free tier may only allow the auto aliases, so they come right after the Zimbabwe-hosted model.
+  const attempts: Array<{ model: string; prompt: boolean }> = [
+    { model: STT, prompt: true }, { model: "auto-stt", prompt: true }, { model: "stt", prompt: true },
+    { model: STT_FALLBACK, prompt: true }, { model: "auto-stt", prompt: false },
+  ];
+  let lastErr = "";
+  for (const a of attempts) {
+    try {
+      const form = new FormData();
+      form.append("model", a.model);
+      form.append("file", new Blob([bytes], { type: mime }), `voice.${EXT[mime] ?? "ogg"}`);
+      form.append("response_format", "json");
+      if (a.prompt && hint) form.append("prompt", hint.slice(0, 800));
+      const r = await fetch(STT_URL, { method: "POST", headers: { Authorization: `Bearer ${k}` }, body: form });
+      if (!r.ok) throw new Error(`${a.model}${a.prompt ? "+prompt" : ""} ${r.status} ${(await r.text()).slice(0, 200)}`);
+      const raw = await r.text();
+      let text = raw;
+      try { text = String(JSON.parse(raw).text ?? ""); } catch { /* plain text reply */ }
+      return { text: text.trim().slice(0, 2000), model: a.model };
+    } catch (e) { lastErr = String(e).slice(0, 200); console.error("transcribe failed", lastErr); }
+  }
+  throw new Error(lastErr || "transcription failed");
+}
+
+// A rough guess at the reply's language from common words, for the voice.
+function guessLang(t: string): "sn" | "nd" | "en" {
+  const w = ` ${t.toLowerCase().replace(/[^a-z' ]+/g, " ").replace(/\s+/g, " ")} `;
+  const count = (list: string[]) => list.reduce((n, x) => n + (w.includes(` ${x} `) ? 1 : 0), 0);
+  const sn = count(["ndinoda", "munoda", "unoda", "ndapota", "ndatenda", "tinotenda", "mangwanani", "masikati", "manheru", "zvakanaka", "chikafu", "mari", "kutora", "kuendesa", "sarudza", "mutengo", "hongu", "kwete", "ndokumbira", "chii", "zvingani", "zita", "renyu", "rako", "ndiratidzei", "ndinokubatsirai", "mhoro", "mhoroi", "makadii", "ndeipi", "zvino", "uye", "kana", "chete", "wedzera", "simbisa", "yakagadzirwa", "nhamba", "pakutora"]);
+  const nd = count(["ngiyabonga", "siyabonga", "sawubona", "salibonani", "yebo", "hatshi", "ngifuna", "ufuna", "ngicela", "kuhle", "ukudla", "imali", "khetha", "landa", "ngaphi", "mangaki", "zingaki", "lokhu", "lapha", "njalo", "kodwa", "kuphela", "ngingakusiza", "ngiyaxolisa", "isitshwala", "wena", "mina", "thina", "kuyini", "ukuthi", "qhubeka", "inani", "ibizo", "lakho", "unjani", "kuhamba", "ukulanda", "ukuthunyelwa"]);
+  const en = count(["the", "and", "you", "your", "would", "please", "order", "pickup", "delivery", "thank", "thanks", "we", "is", "for", "with", "what", "like", "name", "total", "confirm"]);
+  if (sn === 0 && nd === 0) return "en";
+  if (en > sn && en > nd) return "en";
+  return nd > sn ? "nd" : "sn";
+}
+
+// The speech model may only give WAV, which WhatsApp can't play, so it's encoded to MP3 here.
+function wavToMp3(wav: Uint8Array): Uint8Array {
+  const dv = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
+  const tag = (o: number) => String.fromCharCode(wav[o], wav[o + 1], wav[o + 2], wav[o + 3]);
+  if (wav.length < 44 || tag(0) !== "RIFF" || tag(8) !== "WAVE") throw new Error("not a WAV file");
+  let o = 12, channels = 0, rate = 0, bits = 0, data: Uint8Array | null = null;
+  while (o + 8 <= wav.length) {
+    const id = tag(o), size = dv.getUint32(o + 4, true);
+    if (id === "fmt ") { channels = dv.getUint16(o + 10, true); rate = dv.getUint32(o + 12, true); bits = dv.getUint16(o + 22, true); }
+    else if (id === "data") { const end = size && o + 8 + size <= wav.length ? o + 8 + size : wav.length; data = wav.subarray(o + 8, end); break; }
+    o += 8 + size + (size % 2);
+  }
+  if (!data || bits !== 16 || !channels || !rate) throw new Error(`unsupported WAV (${bits}-bit, ${channels} channels)`);
+  const frames = Math.floor(data.length / (2 * channels));
+  const pcm = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const mono = new Int16Array(frames);
+  for (let i = 0; i < frames; i++) {
+    let sum = 0;
+    for (let c = 0; c < channels; c++) sum += pcm.getInt16((i * channels + c) * 2, true);
+    mono[i] = sum / channels;
+  }
+  const enc = new Mp3Encoder(1, rate, 64);
+  const parts: Uint8Array[] = [];
+  for (let i = 0; i < mono.length; i += 1152) {
+    const out = enc.encodeBuffer(mono.subarray(i, i + 1152));
+    if (out.length) parts.push(new Uint8Array(out.buffer, out.byteOffset, out.length));
+  }
+  const tail = enc.flush();
+  if (tail.length) parts.push(new Uint8Array(tail.buffer, tail.byteOffset, tail.length));
+  const mp3 = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let p = 0;
+  for (const part of parts) { mp3.set(part, p); p += part.length; }
+  return mp3;
+}
+
+// Speak the reply. Ogg Opus shows as a WhatsApp voice bubble; MP3 plays as an audio message.
+async function speak(text: string, lang: "sn" | "nd" | "en"): Promise<{ bytes: Uint8Array; mime: string; ext: string; model: string }> {
+  const k = await key();
+  const input = text.replace(/\*\*?/g, "").replace(/[_~`]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\s+\n/g, "\n").trim().slice(0, 1500);
+  const attempts: Array<{ model: string; fmt: string; lang: boolean }> = [
+    { model: TTS, fmt: "opus", lang: true }, { model: TTS, fmt: "mp3", lang: true }, { model: TTS, fmt: "wav", lang: true },
+    { model: TTS, fmt: "wav", lang: false }, { model: "auto-tts", fmt: "mp3", lang: true }, { model: "tts", fmt: "mp3", lang: true },
+    { model: "auto-tts", fmt: "mp3", lang: false }, { model: TTS_FALLBACK, fmt: "opus", lang: false }, { model: TTS_FALLBACK, fmt: "mp3", lang: false },
+  ];
+  let lastErr = "";
+  for (const a of attempts) {
+    try {
+      const body: Record<string, unknown> = { model: a.model, input, response_format: a.fmt, stream: false };
+      if (a.lang) body.language = lang;
+      if (a.model === TTS_FALLBACK) body.voice = "alloy";
+      const r = await fetch(TTS_URL, { method: "POST", headers: { Authorization: `Bearer ${k}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(`${a.model}/${a.fmt} ${r.status} ${(await r.text()).slice(0, 200)}`);
+      let bytes = new Uint8Array(await r.arrayBuffer());
+      if (bytes.length < 200) throw new Error(`${a.model}/${a.fmt} gave no audio`);
+      // Trust the bytes over the header: Ogg starts "OggS", WAV "RIFF", MP3 "ID3" or a frame sync.
+      const head = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+      let mime = "";
+      if (head === "OggS") mime = "audio/ogg";
+      else if (head === "RIFF") { bytes = wavToMp3(bytes); mime = "audio/mpeg"; }
+      else if (head.startsWith("ID3") || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0)) mime = "audio/mpeg";
+      else throw new Error(`${a.model}/${a.fmt} gave an unknown format (${(r.headers.get("content-type") ?? "").slice(0, 40)})`);
+      return { bytes, mime, ext: EXT[mime], model: a.model };
+    } catch (e) { lastErr = String(e).slice(0, 200); console.error("speak failed", lastErr); }
+  }
+  throw new Error(lastErr || "speech failed");
+}
 
 // Safety: strip sensitive numbers before anything reaches the model
 function redact(t: string) {
@@ -119,6 +242,7 @@ function systemPrompt(b: any, menu: any[], openOrders: any[]) {
 Current date and time in Harare: ${harareNow()}.
 
 LANGUAGE: Reply in the language the customer last wrote in: Shona, Ndebele or English. If they mix, mirror their mix. Keep replies short, warm and clear, suited to WhatsApp (no markdown tables, at most a few short lines or a short list). Use US dollars. Never use em dashes; use commas or full stops.
+Messages starting with 🎤 were voice notes transcribed automatically and may contain small spelling mistakes; read them generously and never comment on the spelling.
 
 BUSINESS INFO
 About: ${b.about ?? "-"}
@@ -286,7 +410,17 @@ Deno.serve(async (req) => {
   const channel = body.channel === "whatsapp" ? "whatsapp" : "web";
   const customer_ref = String(body.customer_ref ?? "").slice(0, 64);
   let text = String(body.text ?? "").trim().slice(0, 2000);
-  if (!customer_ref || !text) return json({ error: "customer_ref and text are required" }, 400);
+  // A voice note arrives as base64 audio with no text; it's transcribed once the business is known.
+  let audio: Uint8Array | null = null;
+  let audioMime = "audio/ogg";
+  if (!text && body.audio?.base64) {
+    try { audio = fromBase64(String(body.audio.base64)); } catch { return json({ error: "audio.base64 is not valid base64" }, 400); }
+    if (audio.length > MAX_AUDIO_BYTES) return json({ error: "Audio over 5 MB" }, 413);
+    if (!audio.length) audio = null;
+    audioMime = String(body.audio.mime_type ?? "audio/ogg").split(";")[0].trim().toLowerCase() || "audio/ogg";
+  }
+  const voiceReply = audio !== null && body.voice_reply !== false;
+  if (!customer_ref || (!text && !audio)) return json({ error: "customer_ref and text or audio are required" }, 400);
 
   // find business by slug, or by WhatsApp keyword at the start of the message
   let b: any = null;
@@ -305,6 +439,19 @@ Deno.serve(async (req) => {
   }
   if (!b) return json({ routed: false, error: "Unknown business" }, 404);
 
+  // Transcribe the voice note now that the business is known, so its dish names can steer the spelling.
+  const called: string[] = [];
+  let transcript: string | null = null, sttModel: string | null = null, sttErr: string | null = null;
+  if (audio) {
+    const { data: names } = await db.from("menu_items").select("name,name_sn,name_nd").eq("business_id", b.id);
+    const hint = (names ?? []).flatMap((m: any) => [m.name, m.name_sn, m.name_nd]).filter(Boolean).join(", ");
+    try {
+      const t = await transcribe(audio, audioMime, hint);
+      transcript = t.text; sttModel = t.model; called.push("transcribe_audio");
+    } catch (e) { transcript = ""; sttErr = String(e).slice(0, 200); }
+    text = transcript;
+  }
+
   // conversation
   let { data: conv } = await db.from("conversations").select("*").eq("business_id", b.id).eq("channel", channel).eq("customer_ref", customer_ref).maybeSingle();
   if (!conv) {
@@ -313,12 +460,22 @@ Deno.serve(async (req) => {
   } else if (conv.status === "closed") {
     await db.from("conversations").update({ status: "ai", handoff_reason: null }).eq("id", conv.id); conv.status = "ai";
   }
+  // A voice note nobody could make out: ask them to try again, without troubling the model.
+  if (audio && !text) {
+    await db.from("messages").insert({ conversation_id: conv.id, business_id: b.id, role: "customer", body: "🎤 (voice note, nothing heard)" });
+    await db.from("conversations").update({ last_message_at: new Date().toISOString(), customer_name: conv.customer_name ?? body.customer_name ?? null }).eq("id", conv.id);
+    const reply = "Handina kunzwa zvakanaka, nyorai kana kutaura zvakare. / Angizwanga kahle, bhala kumbe ukhulume futhi. / I couldn't hear that, please type or try again.";
+    await db.from("messages").insert({ conversation_id: conv.id, business_id: b.id, role: "ai", body: reply, options: null });
+    await db.from("ai_audit").insert({ business_id: b.id, conversation_id: conv.id, model: sttModel ? `stt:${sttModel}` : "stt", latency_ms: Date.now() - started, tools_called: called, guardrail_flags: [], ok: false, error: sttErr ? `empty transcript (${sttErr})` : "empty transcript" });
+    return json({ routed: true, business: b.slug, reply, options: null, handoff: false, order: null, booking: null, transcript: "", voice_reply_url: null, voice_reply_mime: null });
+  }
+
   const { text: safe, flags } = redact(text);
-  await db.from("messages").insert({ conversation_id: conv.id, business_id: b.id, role: "customer", body: safe });
+  await db.from("messages").insert({ conversation_id: conv.id, business_id: b.id, role: "customer", body: audio ? `🎤 ${safe}` : safe });
   await db.from("conversations").update({ last_message_at: new Date().toISOString(), customer_name: conv.customer_name ?? body.customer_name ?? null }).eq("id", conv.id);
 
   if (conv.status === "handoff" || conv.status === "human") {
-    return json({ routed: true, business: b.slug, reply: null, options: null, handoff: true, note: "Staff are handling this chat" });
+    return json({ routed: true, business: b.slug, reply: null, options: null, handoff: true, note: "Staff are handling this chat", transcript, voice_reply_url: null, voice_reply_mime: null });
   }
 
   const [{ data: menu }, { data: hist }, { data: openOrders }] = await Promise.all([
@@ -338,7 +495,6 @@ Deno.serve(async (req) => {
   if (flags.length) messages.push({ role: "system", content: `The customer shared sensitive data (${flags.join(", ")}), which was removed. Kindly tell them never to share it in chat.` });
 
   const ctx: any = { b, conv, menu: menu ?? [], customer_ref, handoff: false };
-  const called: string[] = [];
   let reply = "", model = PRIMARY, err: string | null = null;
   try {
     for (let round = 0; round < 4; round++) {
@@ -371,6 +527,21 @@ Deno.serve(async (req) => {
     options = ctx.handoff ? null : (parsed.options ?? (ctx.order || ctx.booking || ctx.cancelled ? null : fallbackOptions(parsed.text, categories)));
   }
   await db.from("messages").insert({ conversation_id: conv.id, business_id: b.id, role: "ai", body: reply, options });
-  await db.from("ai_audit").insert({ business_id: b.id, conversation_id: conv.id, model, latency_ms: Date.now() - started, tools_called: called, guardrail_flags: flags, ok: !err, error: err });
-  return json({ routed: true, business: b.slug, reply, options, handoff: ctx.handoff, order: ctx.order ?? null, booking: ctx.booking ?? null });
+
+  // The customer spoke, so speak back. The text and buttons still go out if this fails.
+  let voiceUrl: string | null = null, voiceMime: string | null = null, ttsModel: string | null = null, speechErr: string | null = null;
+  if (voiceReply && !ctx.handoff && reply) {
+    try {
+      const s = await speak(reply, guessLang(reply));
+      const path = `${conv.id}/${Date.now()}.${s.ext}`;
+      const up = await db.storage.from("voice-replies").upload(path, new Blob([s.bytes], { type: s.mime }), { contentType: s.mime, upsert: false });
+      if (up.error) throw new Error(up.error.message);
+      voiceUrl = db.storage.from("voice-replies").getPublicUrl(path).data.publicUrl;
+      voiceMime = s.mime; ttsModel = s.model; called.push("speak_reply");
+    } catch (e) { speechErr = `speech: ${String(e).slice(0, 200)}`; console.error("voice reply failed", speechErr); }
+  }
+
+  const models = [model, sttModel && `stt:${sttModel}`, ttsModel && `tts:${ttsModel}`].filter(Boolean).join(" + ");
+  await db.from("ai_audit").insert({ business_id: b.id, conversation_id: conv.id, model: models, latency_ms: Date.now() - started, tools_called: called, guardrail_flags: flags, ok: !err, error: [err, speechErr].filter(Boolean).join(" | ") || null });
+  return json({ routed: true, business: b.slug, reply, options, handoff: ctx.handoff, order: ctx.order ?? null, booking: ctx.booking ?? null, transcript, voice_reply_url: voiceUrl, voice_reply_mime: voiceMime });
 });
