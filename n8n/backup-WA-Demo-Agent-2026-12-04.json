@@ -35,7 +35,7 @@
       "parameters": {
         "mode": "expression",
         "numberOutputs": 2,
-        "output": "={{ $json.query['hub.mode'] === 'subscribe' && $json.query['hub.verify_token'] === 'wademo-verify-3f9a61c7e2' ? 0 : 1 }}"
+        "output": "={{ $json.query['hub.mode'] === 'subscribe' && $json.query['hub.verify_token'] === 'REPLACE_WITH_YOUR_META_VERIFY_TOKEN' ? 0 : 1 }}"
       }
     },
     {
