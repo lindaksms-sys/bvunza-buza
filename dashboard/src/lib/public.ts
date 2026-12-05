@@ -38,7 +38,8 @@ export type ChatResponse = {
   options?: ChatOptions | null
   handoff: boolean
   order: Order | null
-  booking: Booking | null
+  /** An appointment carries the stylist's name; a table booking has none. */
+  booking: (Booking & { staff_name?: string | null }) | null
   error?: string
 }
 

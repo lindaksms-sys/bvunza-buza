@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
-import { fmtDateTime, fmtTime, money } from '../lib/format'
+import { fmtDateTime, fmtDuration, fmtTime, money } from '../lib/format'
 import {
   customerRef,
   fetchPublicBusiness,
@@ -20,18 +20,26 @@ type ChatMsg = {
   body: string
   at: string
   order?: Order | null
-  booking?: Booking | null
+  booking?: ChatBooking | null
   options?: ChatOptions | null
   failed?: boolean
 }
 
+type ChatBooking = Booking & { staff_name?: string | null }
+
 type Saved = { messages: ChatMsg[]; handoff: boolean; lastId: number | null }
 
-const chips = [
+const restaurantChips = [
   { label: 'Ndiratidzei menu', text: 'Ndiratidzei menu' },
   { label: 'Ngicela imenyu', text: 'Ngicela imenyu' },
   { label: 'Show me the menu', text: 'Show me the menu' },
   { label: 'Book a table', text: 'I would like to book a table' },
+  { label: 'Talk to a person', text: 'I would like to talk to a person please' },
+]
+
+const salonChips = [
+  { label: 'Our services', text: 'What services do you offer?' },
+  { label: 'Book an appointment', text: 'I would like to book an appointment' },
   { label: 'Talk to a person', text: 'I would like to talk to a person please' },
 ]
 
@@ -201,7 +209,9 @@ export function Chat() {
             <div className="rounded-2xl bg-paper border border-line p-4">
               <p className="font-semibold">Mhoro! Salibonani! Hello!</p>
               <p className="text-ink-soft mt-1">
-                Ask about the menu, place an order or book a table. Write in whichever language you like.
+                {business.kind === 'salon'
+                  ? 'Ask about our services or book an appointment. Write in whichever language you like.'
+                  : 'Ask about the menu, place an order or book a table. Write in whichever language you like.'}
               </p>
               {business.opening_hours && <p className="text-sm text-ink-soft mt-2">Open: {business.opening_hours}</p>}
             </div>
@@ -237,7 +247,7 @@ export function Chat() {
             role="group"
             aria-label="Quick starts"
           >
-            {chips.map((c) => (
+            {(business.kind === 'salon' ? salonChips : restaurantChips).map((c) => (
               <button
                 key={c.label}
                 type="button"
@@ -401,7 +411,22 @@ function Receipt({ order: o, business }: { order: Order; business: PublicBusines
   )
 }
 
-function BookingCard({ booking: b }: { booking: Booking }) {
+function BookingCard({ booking: b }: { booking: ChatBooking }) {
+  if (b.service_name) {
+    const minutes = b.ends_at ? (new Date(b.ends_at).getTime() - new Date(b.booking_at).getTime()) / 60_000 : 0
+    return (
+      <div className="rounded-2xl bg-paper border-2 border-green/40 p-4">
+        <p className="font-bold text-lg">Appointment booked</p>
+        <p className="mt-1 text-2xl font-extrabold text-green leading-tight">{fmtDateTime(b.booking_at)}</p>
+        <p className="text-ink-soft">
+          {b.service_name} with {b.staff_name ?? 'the salon'}
+          {minutes > 0 && <span>, about {fmtDuration(minutes)}</span>}
+        </p>
+        <p className="text-ink-soft">for {b.customer_name}</p>
+        {b.notes && <p className="text-sm text-ink-soft mt-1 italic">“{b.notes}”</p>}
+      </div>
+    )
+  }
   return (
     <div className="rounded-2xl bg-paper border-2 border-green/40 p-4">
       <p className="font-bold text-lg">Table booked</p>
