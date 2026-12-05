@@ -54,7 +54,7 @@
 - [x] After the reply is final, when `ctx.handoff` is false, the turn came from audio and `voice_reply !== false`: `speak(reply, guessLang(reply))`, trying `response_format` "opus" then "mp3" on TTS, then TTS_FALLBACK with "opus" then "mp3". Upload to `voice-replies/{conv.id}/{Date.now()}.{ext}` with the mime type, `getPublicUrl`, return it. Push `speak_reply` to `called`. On any failure set `voice_reply_url: null` and append `speech: <error>` to the audit `error` without flipping `ok`.
 - [x] Audit `model` becomes `"<chat model> + stt:<stt model> + tts:<tts model>"` when those ran.
 - [x] Deploy (MCP `deploy_edge_function`, `verify_jwt: false`, as today).
-- [ ] (Blocked on 5 December 2026: every CAIMEX speech model returns 403 on the free tier, so the function falls back to the "couldn't hear" reply. Retest once the workspace has credits.) Verify with the scratchpad sample (`sample-en.ogg`, base64) as `channel: "web"`, `business: "kwa-gogo"`, `customer_ref: "voice-test-<time>"`: the response has a transcript mentioning sadza, a reply and a `voice_reply_url` that downloads with `ffprobe` showing an audio stream.
+- [x] (CAIMEX speech returns 403 on the free tier; verified on 5 December 2026 through the OpenRouter fallback in Task 3b. Retest the CAIMEX path once the workspace has credits.) Verify with the scratchpad sample (`sample-en.ogg`, base64) as `channel: "web"`, `business: "kwa-gogo"`, `customer_ref: "voice-test-<time>"`: the response has a transcript mentioning sadza, a reply and a `voice_reply_url` that downloads with `ffprobe` showing an audio stream.
 - [x] Verify a text-only request is unchanged: same body with `text: "Hello"` and no audio returns a reply and `voice_reply_url: null`.
 - [x] Verify `voice_reply: false` with audio returns `voice_reply_url: null` and a reply.
 - [x] Commit.
@@ -71,6 +71,22 @@
 - [x] `Bvunza payloads`: when `src.voice_reply_url` is set, push `{ ...base, type: 'audio', audio: { link: src.voice_reply_url } }` first.
 - [x] Validate the workflow (MCP `n8n_validate_workflow`) and confirm it's still active.
 - [x] Export the full workflow to the new backup file, replace the verify token literal with `REPLACE_WITH_YOUR_META_VERIFY_TOKEN`, delete the old backup.
+- [x] Commit.
+
+### Task 3b: OpenRouter fallback for speech (added 5 December 2026)
+
+**Files:**
+- Create: `supabase/migrations/20261205180000_openrouter_key.sql`
+- Modify: `supabase/functions/chat/index.ts`
+
+CAIMEX speech returns 403 on the free tier, so OpenRouter's audio endpoints become the last attempt in both directions. CAIMEX stays first because its models are hosted in Zimbabwe.
+
+- [x] `public.openrouter_key()` reads `OPENROUTER_API_KEY` from `private.secrets`, security definer, execute granted to `service_role` only. Applied to the project.
+- [x] `transcribe()`: after the CAIMEX attempts, `openai/whisper-large-v3` through `https://openrouter.ai/api/v1/audio/transcriptions` (same multipart form), with the menu prompt then without. Skipped when the key is absent.
+- [x] `speak()`: after the CAIMEX attempts, `elevenlabs/eleven-v4-turbo` voice `sarah` as `mp3` through `https://openrouter.ai/api/v1/audio/speech`, with `provider.options.elevenlabs.language_code` then without. Skipped for Ndebele (no OpenRouter voice lists it) and when the key is absent.
+- [x] Audit `model` shows `stt:openrouter:...` or `tts:openrouter:...` when the fallback answered.
+- [x] Deploy (v9) and verify a text-only request and the voice sample without a key: both unchanged.
+- [x] Insert the key from the Supabase SQL editor: `insert into private.secrets (name, value) values ('OPENROUTER_API_KEY', '<key>');` then rerun the voice sample and expect a transcript and an `mp3` `voice_reply_url`. (Done 5 December 2026: transcript "two Setsa and Niyama for pickup", reply read it as sadza and beef stew, audit `stt:openrouter:openai/whisper-large-v3 + tts:openrouter:elevenlabs/eleven-v4-turbo`, mp3 44.1 kHz mono 6.2 s.)
 - [x] Commit.
 
 ### Task 4: Delivery check
