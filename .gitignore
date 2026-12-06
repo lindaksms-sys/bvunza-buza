@@ -7,3 +7,9 @@ dist
 demo-film/.hyperframes/
 demo-film/renders/
 demo-film/*.mp4
+
+# Local working files, not part of the project
+.claude/
+CLAUDE.md
+AGENTS.md
+BVUNZA-BUZA-CLAUDE-CODE-BRIEF.md
