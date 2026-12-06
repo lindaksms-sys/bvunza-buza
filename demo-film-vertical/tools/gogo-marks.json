@@ -1,0 +1,50 @@
+[
+  {
+    "t": 0,
+    "label": "start"
+  },
+  {
+    "t": 1.3370000000000002,
+    "label": "loaded"
+  },
+  {
+    "t": 4.633,
+    "label": "tap Ndiratidzei menu"
+  },
+  {
+    "t": 11.684000000000001,
+    "label": "tap Mains"
+  },
+  {
+    "t": 18.47,
+    "label": "tap Sadza and beef stew$5.00"
+  },
+  {
+    "t": 23.048000000000002,
+    "label": "tap 2"
+  },
+  {
+    "t": 27.809,
+    "label": "tap Pickup"
+  },
+  {
+    "t": 33.459999999999994,
+    "label": "send Tendai Moyo"
+  },
+  {
+    "t": 37.437,
+    "label": "tap EcoCash"
+  },
+  {
+    "t": 42.263,
+    "label": "tap Yes, place order"
+  },
+  {
+    "t": 48.519999999999996,
+    "label": "order placed"
+  },
+  {
+    "t": 52.528,
+    "label": "end"
+  }
+]

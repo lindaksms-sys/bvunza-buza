@@ -1,0 +1,165 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Background","default":"#F6EFE3"},
+    {"id":"color-ink","type":"color","label":"Text","default":"#2B211B"},
+    {"id":"color-accent","type":"color","label":"Accent","default":"#B5431F"},
+    {"id":"color-done","type":"color","label":"Confirmed state","default":"#1F4A37"},
+    {"id":"font-display","type":"string","label":"Display font","default":"Outfit"},
+    {"id":"whatsapp-number","type":"string","label":"WhatsApp number","default":"+263 71 349 6289"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--color-ground); }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--font-display), sans-serif; color: var(--color-ink); }
+      #ground { position: absolute; inset: 0; background: var(--color-ground); }
+      .w { display: inline-block; }
+      .accent { color: var(--color-accent); }
+      .done { color: var(--color-done); }
+      /* Phone, inside the TikTok safe zone (top 250 to bottom 1650). */
+      #phone { position: absolute; left: 246px; top: 480px; width: 588px; height: 1217px; }
+      #phone-body { position: absolute; inset: 0; border-radius: 56px; background: var(--color-ink); box-shadow: 0 40px 80px rgba(43, 33, 27, 0.28); }
+      #screen { position: absolute; left: 24px; top: 24px; width: 540px; height: 1169px; border-radius: 36px; overflow: hidden; background: #FFFBF3; }
+      #cam { position: absolute; left: 0; top: 0; width: 540px; height: 1169px; transform-origin: 0 0; }
+      #cam video { position: absolute; left: 0; top: 0; width: 540px; height: 1169px; object-fit: cover; object-position: top left; }
+      #hook { position: absolute; left: 130px; top: 280px; width: 820px; font-size: 88px; font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; }
+      .line { position: absolute; left: 130px; top: 290px; width: 820px; font-size: 66px; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
+      /* Kitchen board, the New column only. */
+      #board { position: absolute; left: 40px; top: 470px; width: 1000px; height: 1180px; }
+      #board-body { position: absolute; inset: 0; border-radius: 28px; background: var(--color-ink); box-shadow: 0 40px 80px rgba(43, 33, 27, 0.3); }
+      #board-screen { position: absolute; left: 24px; top: 24px; width: 952px; height: 1132px; border-radius: 16px; overflow: hidden; background: #FFFBF3; }
+      #board-img { position: absolute; left: -15px; top: 0; width: 2805px; height: 1203px; }
+      /* Call to action. */
+      #cta { position: absolute; inset: 0; background: var(--color-ground); }
+      #cta-lockup { position: absolute; left: 0; top: 330px; width: 1080px; display: flex; align-items: center; justify-content: center; gap: 28px; }
+      #cta-mark { width: 150px; height: 150px; border-radius: 34px; background: var(--color-accent); position: relative; overflow: hidden; }
+      #cta-mark svg { position: absolute; inset: 0; width: 150px; height: 150px; }
+      #cta-word { font-size: 96px; font-weight: 800; letter-spacing: -0.03em; }
+      #cta-langs { position: absolute; left: 130px; top: 540px; width: 790px; text-align: center; font-size: 72px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+      #cta-what { position: absolute; left: 130px; top: 740px; width: 790px; text-align: center; font-size: 42px; font-weight: 600; line-height: 1.25; opacity: 0.85; }
+      #cta-pill { position: absolute; left: 160px; top: 890px; width: 760px; padding: 28px 0; border-radius: 999px; background: var(--color-done); color: #F7F0E3; text-align: center; font-size: 44px; font-weight: 800; }
+      #cta-try { position: absolute; left: 130px; top: 1025px; width: 790px; text-align: center; font-size: 40px; font-weight: 600; opacity: 0.8; }
+      #cta-dm { position: absolute; left: 130px; top: 1150px; width: 790px; text-align: center; font-size: 56px; font-weight: 800; line-height: 1.1; color: var(--color-accent); letter-spacing: -0.02em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40.25" data-width="1080" data-height="1920">
+      <div id="ground"></div>
+
+      <div id="phone">
+        <div id="phone-body"></div>
+        <div id="screen"><div id="cam">
+        <video id="v0" class="clip" src="assets/gogo.mp4" muted playsinline data-start="0.00" data-duration="2.80" data-media-start="4.20" data-playback-rate="0.1" data-track-index="2"></video>
+        <video id="v1" class="clip" src="assets/gogo.mp4" muted playsinline data-start="2.80" data-duration="0.75" data-media-start="4.48" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v2" class="clip" src="assets/gogo.mp4" muted playsinline data-start="3.55" data-duration="1.90" data-media-start="9.38" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v3" class="clip" src="assets/gogo.mp4" muted playsinline data-start="5.45" data-duration="1.00" data-media-start="11.28" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v4" class="clip" src="assets/gogo.mp4" muted playsinline data-start="6.45" data-duration="1.90" data-media-start="16.17" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v5" class="clip" src="assets/gogo.mp4" muted playsinline data-start="8.35" data-duration="1.00" data-media-start="18.07" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v6" class="clip" src="assets/gogo.mp4" muted playsinline data-start="9.35" data-duration="1.90" data-media-start="20.75" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v7" class="clip" src="assets/gogo.mp4" muted playsinline data-start="11.25" data-duration="1.00" data-media-start="22.65" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v8" class="clip" src="assets/gogo.mp4" muted playsinline data-start="12.25" data-duration="1.90" data-media-start="25.51" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v9" class="clip" src="assets/gogo.mp4" muted playsinline data-start="14.15" data-duration="1.00" data-media-start="27.41" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v10" class="clip" src="assets/gogo.mp4" muted playsinline data-start="15.15" data-duration="1.90" data-media-start="31.16" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v11" class="clip" src="assets/gogo.mp4" muted playsinline data-start="17.05" data-duration="1.00" data-media-start="33.06" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v12" class="clip" src="assets/gogo.mp4" muted playsinline data-start="18.05" data-duration="1.90" data-media-start="35.14" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v13" class="clip" src="assets/gogo.mp4" muted playsinline data-start="19.95" data-duration="1.00" data-media-start="37.04" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v14" class="clip" src="assets/gogo.mp4" muted playsinline data-start="20.95" data-duration="1.90" data-media-start="39.96" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v15" class="clip" src="assets/gogo.mp4" muted playsinline data-start="22.85" data-duration="1.00" data-media-start="41.86" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v16" class="clip" src="assets/gogo.mp4" muted playsinline data-start="23.85" data-duration="1.90" data-media-start="46.22" data-playback-rate="1" data-track-index="2"></video>
+        <video id="v17" class="clip" src="assets/gogo.mp4" muted playsinline data-start="25.75" data-duration="3.00" data-media-start="48.12" data-playback-rate="1" data-track-index="2"></video>
+        </div></div>
+      </div>
+
+      <div id="hook" class="clip" data-start="0" data-duration="2.8"><span class="w">Your</span> <span class="w">WhatsApp</span><br /><span class="w">answers</span> <span class="w">itself.</span></div>
+      <div id="l0" class="clip line" data-start="2.80" data-duration="2.65"><span class="w">Tap</span> <span class="w">the</span> <span class="w">menu.</span></div>
+      <div id="l1" class="clip line" data-start="5.45" data-duration="2.90"><span class="w">Pick</span> <span class="w">a</span> <span class="w">category.</span></div>
+      <div id="l2" class="clip line" data-start="8.35" data-duration="2.90"><span class="w">Pick</span> <span class="w">the</span> <span class="w">dish.</span> <span class="w">Real</span> <span class="w">prices.</span></div>
+      <div id="l3" class="clip line" data-start="11.25" data-duration="2.90"><span class="w">How</span> <span class="w">many.</span></div>
+      <div id="l4" class="clip line" data-start="14.15" data-duration="2.90"><span class="w">Pickup</span> <span class="w">or</span> <span class="w">delivery.</span></div>
+      <div id="l5" class="clip line" data-start="17.05" data-duration="2.90"><span class="w">Your</span> <span class="w">name.</span></div>
+      <div id="l6" class="clip line" data-start="19.95" data-duration="2.90"><span class="w">EcoCash</span> <span class="w">or</span> <span class="w">cash.</span></div>
+      <div id="l7" class="clip line" data-start="22.85" data-duration="2.90"><span class="w">Confirm.</span></div>
+      <div id="l8" class="clip line" data-start="25.75" data-duration="3.00"><span class="w">Order</span> <span class="w">placed.</span></div>
+
+      <div id="board" class="clip" data-start="28.75" data-duration="4.5">
+        <div id="board-body"></div>
+        <div id="board-screen"><img id="board-img" src="assets/kitchen-board.png" alt="The kitchen board's New column with the order on it" /></div>
+      </div>
+      <div id="lb" class="clip line" data-start="29.15" data-duration="4.10"><span class="w">The</span> <span class="w">kitchen</span> <span class="w">sees</span> <span class="w">it</span> <span class="w">instantly.</span></div>
+
+      <div id="cta" class="clip" data-start="33.25" data-duration="7">
+        <div id="cta-lockup">
+          <div id="cta-mark"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M18 20h22a10 10 0 0 1 0 20H26v8h-8z" fill="#F7F0E3"/><circle cx="48" cy="46" r="4" fill="#F7F0E3"/></svg></div>
+          <div id="cta-word">Bvunza Buza</div>
+        </div>
+        <div id="cta-langs"><span class="w accent">Shona.</span> <span class="w done">Ndebele.</span> <span class="w">English.</span></div>
+        <div id="cta-what"><span class="w">Orders</span> <span class="w">and</span> <span class="w">bookings</span> <span class="w">on</span> <span class="w">WhatsApp,</span> <span class="w">24</span> <span class="w">hours</span> <span class="w">a</span> <span class="w">day.</span></div>
+        <div id="cta-pill">Try it: WhatsApp <span data-var-text="whatsapp-number">+263 71 349 6289</span></div>
+        <div id="cta-try">Send the word GOGO</div>
+        <div id="cta-dm"><span class="w">DM</span> <span class="w">me</span> <span class="w">to</span> <span class="w">set</span> <span class="w">it</span> <span class="w">up</span> <span class="w">for</span> <span class="w">your</span> <span class="w">business.</span></div>
+      </div>
+
+      <audio id="click0" class="clip" src="assets/sfx/click-soft.mp3" data-start="2.98" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+      <audio id="click1" class="clip" src="assets/sfx/click-soft.mp3" data-start="5.88" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+      <audio id="click2" class="clip" src="assets/sfx/click-soft.mp3" data-start="8.78" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+      <audio id="click3" class="clip" src="assets/sfx/click-soft.mp3" data-start="11.68" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+      <audio id="click4" class="clip" src="assets/sfx/click-soft.mp3" data-start="14.58" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+      <audio id="click5" class="clip" src="assets/sfx/click-soft.mp3" data-start="17.48" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+      <audio id="click6" class="clip" src="assets/sfx/click-soft.mp3" data-start="20.38" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+      <audio id="click7" class="clip" src="assets/sfx/click-soft.mp3" data-start="23.28" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+      <audio id="sfx-whoosh" class="clip" src="assets/sfx/whoosh.mp3" data-start="28.75" data-duration="0.57" data-volume="0.35" data-track-index="3"></audio>
+      <audio id="sfx-pop" class="clip" src="assets/sfx/pop.mp3" data-start="33.40" data-duration="0.72" data-volume="0.4" data-track-index="3"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      function words(sel, start, gap) {
+        document.querySelectorAll(sel + " .w").forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, start + i * gap));
+      }
+      function line(sel, start, end) {
+        words(sel, start + 0.05, 0.05);
+        tl.to(sel + " .w", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power3.in", stagger: 0.015 }, Math.max(start + 0.4, end - 0.22));
+      }
+      // Hook.
+      words("#hook", 0.15, 0.09);
+      tl.to("#hook .w", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power3.in", stagger: 0.02 }, 2.50);
+      // A breath of life on the phone while the hook reads.
+      tl.fromTo("#phone", { y: 24, scale: 0.985 }, { y: 0, scale: 1, duration: 0.9, ease: "expo.out" }, 0);
+      line("#l0", 2.80, 5.45);
+      line("#l1", 5.45, 8.35);
+      line("#l2", 8.35, 11.25);
+      line("#l3", 11.25, 14.15);
+      line("#l4", 14.15, 17.05);
+      line("#l5", 17.05, 19.95);
+      line("#l6", 19.95, 22.85);
+      line("#l7", 22.85, 25.75);
+      line("#l8", 25.75, 28.75);
+      line("#lb", 29.15, 33.25);
+      tl.fromTo("#cam", { scale: 1, x: 0, y: 0 }, { scale: 1, x: 0, y: 0, duration: 0.01 }, 0);
+      tl.to("#cam", { scale: 1.3, x: -162, y: -351, duration: 0.45, ease: "power2.inOut" }, 8.45);
+      tl.to("#cam", { scale: 1, x: 0, y: 0, duration: 0.45, ease: "power2.inOut" }, 9.85);
+      tl.to("#cam", { scale: 1.3, x: -162, y: -351, duration: 0.45, ease: "power2.inOut" }, 22.95);
+      tl.to("#cam", { scale: 1, x: 0, y: 0, duration: 0.45, ease: "power2.inOut" }, 24.35);
+      // The board rises over the phone, then drifts so the hold is never still.
+      tl.fromTo("#board", { y: 1600 }, { y: 0, duration: 0.6, ease: "expo.out" }, 28.75);
+      tl.fromTo("#board-img", { y: 0 }, { y: -70, duration: 3.90, ease: "none" }, 29.35);
+      // The call to action slides up over everything.
+      tl.fromTo("#cta", { y: 1920 }, { y: 0, duration: 0.6, ease: "expo.out" }, 33.25);
+      tl.fromTo("#cta-mark", { scale: 0.6 }, { scale: 1, duration: 0.5, ease: "expo.out" }, 33.65);
+      tl.fromTo("#cta-word", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 33.80);
+      words("#cta-langs", 34.15, 0.18);
+      words("#cta-what", 34.75, 0.05);
+      tl.fromTo("#cta-pill", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 35.55);
+      tl.fromTo("#cta-try", { opacity: 0 }, { opacity: 0.8, duration: 0.3, ease: "power2.out" }, 35.85);
+      words("#cta-dm", 36.45, 0.06);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
