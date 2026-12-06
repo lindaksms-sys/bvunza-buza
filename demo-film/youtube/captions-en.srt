@@ -1,0 +1,127 @@
+1
+00:00:01,200 --> 00:00:02,400
+Gogo is cooking.
+
+2
+00:00:02,400 --> 00:00:05,500
+Gogo is cooking.
+The phone isn't.
+
+3
+00:00:05,600 --> 00:00:09,000
+Every message is a sale walking next door.
+
+4
+00:00:09,300 --> 00:00:11,900
+Bvunza Buza. Ask.
+
+5
+00:00:12,200 --> 00:00:15,810
+Tap the menu. Shona, Ndebele or English.
+
+6
+00:00:16,010 --> 00:00:19,570
+Pick a category.
+
+7
+00:00:19,770 --> 00:00:22,890
+Pick the dish. The price comes from the database.
+
+8
+00:00:23,080 --> 00:00:26,230
+How many.
+
+9
+00:00:26,440 --> 00:00:29,770
+Pickup or delivery.
+
+10
+00:00:29,970 --> 00:00:32,970
+A name for the order.
+
+11
+00:00:33,160 --> 00:00:36,330
+EcoCash or cash.
+
+12
+00:00:36,530 --> 00:00:44,180
+Confirm. Nothing is placed until you say so.
+
+13
+00:00:45,100 --> 00:00:47,000
+Placed on the phone. On the board.
+
+14
+00:00:47,000 --> 00:00:52,100
+The kitchen board updates live over Supabase Realtime. Nobody refreshes a page.
+
+15
+00:00:52,600 --> 00:00:53,800
+The salon too.
+
+16
+00:00:53,600 --> 00:00:57,170
+Tap to book.
+
+17
+00:00:57,370 --> 00:01:00,650
+Pick a category.
+
+18
+00:01:00,860 --> 00:01:03,900
+Pick the service. The price comes from the database.
+
+19
+00:01:04,090 --> 00:01:07,640
+Pick your stylist.
+
+20
+00:01:07,840 --> 00:01:11,480
+Pick a day.
+
+21
+00:01:11,680 --> 00:01:15,570
+Only the times Nomsa is actually free.
+
+22
+00:01:15,770 --> 00:01:18,990
+A name for the booking.
+
+23
+00:01:19,190 --> 00:01:27,620
+Confirm.
+
+24
+00:01:28,500 --> 00:01:30,400
+Booked on the phone. On Nomsa's day.
+
+25
+00:01:30,400 --> 00:01:34,500
+Time, service, how long the chair is taken and who it is for. A double booking is impossible.
+
+26
+00:01:35,300 --> 00:01:38,600
+Built to be trusted.
+Prices come from the database, never the model.
+
+27
+00:01:38,700 --> 00:01:42,300
+ID numbers, cards and PINs are stripped before the AI sees them.
+
+28
+00:01:42,400 --> 00:01:45,400
+Allergies and complaints go to a person.
+
+29
+00:01:46,100 --> 00:01:47,300
+Your customers speak Shona and Ndebele.
+
+30
+00:01:47,400 --> 00:01:50,500
+Your customers speak Shona and Ndebele.
+Now your business does too.
+
+31
+00:01:51,500 --> 00:01:57,000
+Bvunza Buza. "Ask" in Shona and Ndebele. Built on CAIMEX.
+bvunza.creativehauz.space. WhatsApp +263 71 349 6289, start with GOGO.
