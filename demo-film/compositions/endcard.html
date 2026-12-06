@@ -1,0 +1,40 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: var(--font-display), sans-serif; color: var(--color-ink); }
+    #end-lockup { position: absolute; left: 0; top: 300px; width: 1920px; height: 220px; display: flex; align-items: center; justify-content: center; gap: 44px; }
+    #end-mark { width: 200px; height: 200px; border-radius: 44px; background: var(--color-accent); position: relative; overflow: hidden; }
+    #end-mark-fill { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; background: var(--color-accent); }
+    #end-mark-base { position: absolute; inset: 0; background: var(--color-ink); }
+    #end-mark svg { position: absolute; inset: 0; width: 200px; height: 200px; }
+    #end-word { font-size: 150px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; overflow: hidden; white-space: nowrap; }
+    #end-word-inner { display: inline-block; }
+    #end-tag { position: absolute; left: 0; top: 560px; width: 1920px; text-align: center; font-size: 40px; font-weight: 600; opacity: 0.75; }
+    #end-cta { position: absolute; left: 0; top: 660px; width: 1920px; text-align: center; }
+    #end-cta-pill { display: inline-block; padding: 22px 46px; border-radius: 20px; background: var(--color-done); color: #FFF6EA; font-size: 44px; font-weight: 800; letter-spacing: -0.01em; }
+    #end-wa { position: absolute; left: 0; top: 780px; width: 1920px; text-align: center; font-size: 34px; font-weight: 600; opacity: 0.75; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <div id="end-lockup" class="clip" data-start="0" data-duration="6">
+      <div id="end-mark">
+        <div id="end-mark-base"></div>
+        <div id="end-mark-fill"></div>
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M18 20h22a10 10 0 0 1 0 20H26v8h-8z" fill="#F7F0E3"/><circle cx="48" cy="46" r="4" fill="#F7F0E3"/></svg>
+      </div>
+      <div id="end-word"><span id="end-word-inner">Bvunza Buza</span></div>
+    </div>
+    <div id="end-tag" class="clip" data-start="1.1" data-duration="4.9">"Ask" in Shona and Ndebele. Built on CAIMEX.</div>
+    <div id="end-cta" class="clip" data-start="1.5" data-duration="4.5"><span id="end-cta-pill" data-var-text="site-url">bvunza.creativehauz.space</span></div>
+    <div id="end-wa" class="clip" data-start="1.9" data-duration="4.1" data-var-text="whatsapp-line">WhatsApp +263 71 349 6289, start with GOGO</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // The mark lands, then a terracotta fill rises through it; the wordmark wipes in beside it.
+    tl.fromTo("#end-mark", { scale: 0.6, y: 60 }, { scale: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0);
+    tl.fromTo("#end-mark-fill", { y: 200 }, { y: 0, duration: 0.45, ease: "power2.inOut" }, 0.25);
+    tl.fromTo("#end-word-inner", { x: -620, opacity: 0 }, { x: 0, opacity: 1, duration: 0.55, ease: "expo.out" }, 0.55);
+    tl.fromTo("#end-tag", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 1.1);
+    tl.fromTo("#end-cta-pill", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "expo.out" }, 1.5);
+    tl.fromTo("#end-wa", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 1.9);
+    window.__timelines["endcard"] = tl;
+  </script>
+</template>

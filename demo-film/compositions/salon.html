@@ -1,0 +1,94 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: var(--font-display), sans-serif; color: var(--color-ink); }
+    #salon-phone { position: absolute; left: 276px; top: 56px; width: 473px; height: 968px; }
+    #salon-phone-body { position: absolute; inset: 0; border-radius: 56px; background: var(--color-ink); box-shadow: 0 40px 80px rgba(43, 33, 27, 0.28); }
+    #salon-screen { position: absolute; left: 24px; top: 24px; width: 425px; height: 920px; border-radius: 36px; overflow: hidden; background: #FFFBF3; }
+    #salon-cam { position: absolute; left: 0; top: 0; width: 425px; height: 920px; transform-origin: 0 0; }
+    #salon-cam video { position: absolute; left: 0; top: 0; width: 425px; height: 920px; object-fit: cover; object-position: top left; }
+    #salon-brand { position: absolute; left: 860px; top: 300px; font-size: 128px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    #salon-ask { position: absolute; left: 860px; top: 440px; font-size: 128px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    #salon-sub { position: absolute; left: 862px; top: 610px; width: 900px; font-size: 40px; font-weight: 600; line-height: 1.25; opacity: 0.85; }
+    .accent { color: var(--color-accent); }
+    .w { display: inline-block; }
+    .salon-line { position: absolute; left: 860px; top: 470px; width: 920px; font-size: 56px; font-weight: 700; line-height: 1.12; letter-spacing: -0.015em; }
+  </style>
+  <div id="root" data-composition-id="salon" data-width="1920" data-height="1080">
+    <div id="salon-phone">
+      <div id="salon-phone-body"></div>
+      <div id="salon-screen"><div id="salon-cam">
+      <video id="salon-v0" class="clip" src="assets/tino.mp4" muted playsinline data-start="0.00" data-duration="1.20" data-media-start="6.28" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v1" class="clip" src="assets/tino.mp4" muted playsinline data-start="1.20" data-duration="1.30" data-media-start="7.48" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v2" class="clip" src="assets/tino.mp4" muted playsinline data-start="2.50" data-duration="0.77" data-media-start="8.78" data-playback-rate="5" data-track-index="2"></video>
+      <video id="salon-v3" class="clip" src="assets/tino.mp4" muted playsinline data-start="3.27" data-duration="1.70" data-media-start="12.64" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v4" class="clip" src="assets/tino.mp4" muted playsinline data-start="4.97" data-duration="1.30" data-media-start="14.34" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v5" class="clip" src="assets/tino.mp4" muted playsinline data-start="6.27" data-duration="0.48" data-media-start="15.64" data-playback-rate="5" data-track-index="2"></video>
+      <video id="salon-v6" class="clip" src="assets/tino.mp4" muted playsinline data-start="6.76" data-duration="1.70" data-media-start="18.06" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v7" class="clip" src="assets/tino.mp4" muted playsinline data-start="8.46" data-duration="1.30" data-media-start="19.76" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v8" class="clip" src="assets/tino.mp4" muted playsinline data-start="9.76" data-duration="0.24" data-media-start="21.06" data-playback-rate="5" data-track-index="2"></video>
+      <video id="salon-v9" class="clip" src="assets/tino.mp4" muted playsinline data-start="9.99" data-duration="1.70" data-media-start="22.24" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v10" class="clip" src="assets/tino.mp4" muted playsinline data-start="11.69" data-duration="1.30" data-media-start="23.94" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v11" class="clip" src="assets/tino.mp4" muted playsinline data-start="12.99" data-duration="0.75" data-media-start="25.24" data-playback-rate="5" data-track-index="2"></video>
+      <video id="salon-v12" class="clip" src="assets/tino.mp4" muted playsinline data-start="13.74" data-duration="1.70" data-media-start="28.98" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v13" class="clip" src="assets/tino.mp4" muted playsinline data-start="15.44" data-duration="1.30" data-media-start="30.68" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v14" class="clip" src="assets/tino.mp4" muted playsinline data-start="16.74" data-duration="0.84" data-media-start="31.98" data-playback-rate="5" data-track-index="2"></video>
+      <video id="salon-v15" class="clip" src="assets/tino.mp4" muted playsinline data-start="17.58" data-duration="1.70" data-media-start="36.16" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v16" class="clip" src="assets/tino.mp4" muted playsinline data-start="19.28" data-duration="1.30" data-media-start="37.85" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v17" class="clip" src="assets/tino.mp4" muted playsinline data-start="20.58" data-duration="1.09" data-media-start="39.16" data-playback-rate="5" data-track-index="2"></video>
+      <video id="salon-v18" class="clip" src="assets/tino.mp4" muted playsinline data-start="21.67" data-duration="1.70" data-media-start="44.62" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v19" class="clip" src="assets/tino.mp4" muted playsinline data-start="23.37" data-duration="1.30" data-media-start="46.32" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v20" class="clip" src="assets/tino.mp4" muted playsinline data-start="24.67" data-duration="0.42" data-media-start="47.62" data-playback-rate="5" data-track-index="2"></video>
+      <video id="salon-v21" class="clip" src="assets/tino.mp4" muted playsinline data-start="25.09" data-duration="1.70" data-media-start="49.73" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v22" class="clip" src="assets/tino.mp4" muted playsinline data-start="26.79" data-duration="1.30" data-media-start="51.43" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v23" class="clip" src="assets/tino.mp4" muted playsinline data-start="28.09" data-duration="1.43" data-media-start="52.73" data-playback-rate="5" data-track-index="2"></video>
+      <video id="salon-v24" class="clip" src="assets/tino.mp4" muted playsinline data-start="29.52" data-duration="1.70" data-media-start="59.89" data-playback-rate="1" data-track-index="2"></video>
+      <video id="salon-v25" class="clip" src="assets/tino.mp4" muted playsinline data-start="31.22" data-duration="4.20" data-media-start="61.59" data-playback-rate="1" data-track-index="2"></video>
+      </div></div>
+    </div>
+    <div id="salon-reveal" class="clip" data-start="0.2" data-duration="1.4">
+      <div id="salon-brand"><span class="w">The</span> <span class="w">salon</span> <span class="w">too.</span></div>
+    </div>
+    <div id="salon-l0" class="clip salon-line" data-start="1.20" data-duration="3.77"><span class="w">Tap</span> <span class="w">to</span> <span class="w">book.</span></div>
+    <div id="salon-l1" class="clip salon-line" data-start="4.97" data-duration="3.48"><span class="w">Pick</span> <span class="w">a</span> <span class="w">category.</span></div>
+    <div id="salon-l2" class="clip salon-line" data-start="8.46" data-duration="3.24"><span class="w">Pick</span> <span class="w">the</span> <span class="w">service.</span> <span class="w">The</span> <span class="w">price</span> <span class="w">comes</span> <span class="w">from</span> <span class="w">the</span> <span class="w">database.</span></div>
+    <div id="salon-l3" class="clip salon-line" data-start="11.69" data-duration="3.75"><span class="w">Pick</span> <span class="w">your</span> <span class="w">stylist.</span></div>
+    <div id="salon-l4" class="clip salon-line" data-start="15.44" data-duration="3.84"><span class="w">Pick</span> <span class="w">a</span> <span class="w">day.</span></div>
+    <div id="salon-l5" class="clip salon-line" data-start="19.28" data-duration="4.09"><span class="w">Only</span> <span class="w">the</span> <span class="w">times</span> <span class="w">Nomsa</span> <span class="w">is</span> <span class="w">actually</span> <span class="w">free.</span></div>
+    <div id="salon-l6" class="clip salon-line" data-start="23.37" data-duration="3.42"><span class="w">A</span> <span class="w">name</span> <span class="w">for</span> <span class="w">the</span> <span class="w">booking.</span></div>
+    <div id="salon-l7" class="clip salon-line" data-start="26.79" data-duration="8.63"><span class="w">Confirm.</span></div>
+    <audio id="salon-click0" class="clip" src="assets/sfx/click-soft.mp3" data-start="1.83" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="salon-click1" class="clip" src="assets/sfx/click-soft.mp3" data-start="5.60" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="salon-click2" class="clip" src="assets/sfx/click-soft.mp3" data-start="9.09" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="salon-click3" class="clip" src="assets/sfx/click-soft.mp3" data-start="12.32" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="salon-click4" class="clip" src="assets/sfx/click-soft.mp3" data-start="16.07" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="salon-click5" class="clip" src="assets/sfx/click-soft.mp3" data-start="19.91" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="salon-click6" class="clip" src="assets/sfx/click-soft.mp3" data-start="24.00" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="salon-click7" class="clip" src="assets/sfx/click-soft.mp3" data-start="27.42" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    function words(sel, start, gap) {
+      document.querySelectorAll(sel + " .w").forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, start + i * gap));
+    }
+    function line(sel, start, end) {
+      words(sel, start + 0.05, 0.04);
+      tl.to(sel + " .w", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power3.in", stagger: 0.015 }, Math.max(start + 0.4, end - 0.22));
+    }
+    words("#salon-brand", 0.2, 0.08);
+    tl.to("#salon-reveal .w", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power3.in", stagger: 0.02 }, 1.35);
+    line("#salon-l0", 1.20, 4.97);
+    line("#salon-l1", 4.97, 8.46);
+    line("#salon-l2", 8.46, 11.69);
+    line("#salon-l3", 11.69, 15.44);
+    line("#salon-l4", 15.44, 19.28);
+    line("#salon-l5", 19.28, 23.37);
+    line("#salon-l6", 23.37, 26.79);
+    line("#salon-l7", 26.79, 35.42);
+    tl.fromTo("#salon-cam", { scale: 1, x: 0, y: 0 }, { scale: 1, x: 0, y: 0, duration: 0.01 }, 0);
+    tl.to("#salon-cam", { scale: 1.35, x: -149, y: -322, duration: 0.5, ease: "power2.inOut" }, 15.54);
+    tl.to("#salon-cam", { scale: 1, x: 0, y: 0, duration: 0.5, ease: "power2.inOut" }, 17.64);
+    tl.to("#salon-cam", { scale: 1.35, x: -149, y: -322, duration: 0.5, ease: "power2.inOut" }, 26.89);
+    tl.to("#salon-cam", { scale: 1, x: 0, y: 0, duration: 0.5, ease: "power2.inOut" }, 28.99);
+    window.__timelines["salon"] = tl;
+  </script>
+</template>

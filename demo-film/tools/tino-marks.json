@@ -1,0 +1,50 @@
+[
+  {
+    "t": 0,
+    "label": "start"
+  },
+  {
+    "t": 2.986,
+    "label": "loaded"
+  },
+  {
+    "t": 8.079,
+    "label": "tap Book an appointment"
+  },
+  {
+    "t": 14.936,
+    "label": "tap Braids"
+  },
+  {
+    "t": 20.357999999999997,
+    "label": "tap Box braids$35.00"
+  },
+  {
+    "t": 24.544999999999998,
+    "label": "tap Nomsa"
+  },
+  {
+    "t": 31.276,
+    "label": "tap Tue 8 Dec"
+  },
+  {
+    "t": 38.455,
+    "label": "tap 10:30"
+  },
+  {
+    "t": 46.917,
+    "label": "send Rudo Dube"
+  },
+  {
+    "t": 52.033,
+    "label": "tap Yes, book it"
+  },
+  {
+    "t": 62.192,
+    "label": "booked"
+  },
+  {
+    "t": 66.2,
+    "label": "end"
+  }
+]
