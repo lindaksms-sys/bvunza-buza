@@ -5,5 +5,5 @@ dist
 .wrangler
 *.tsbuildinfo
 demo-film/.hyperframes/
-demo-film/out/
+demo-film/renders/
 demo-film/*.mp4
