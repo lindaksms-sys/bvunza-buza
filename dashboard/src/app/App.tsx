@@ -12,6 +12,7 @@ import { Menu } from '../pages/Menu'
 import { Safety } from '../pages/Safety'
 import { Chat } from '../pages/Chat'
 import { Poster } from '../pages/Poster'
+import { Reconcile } from '../pages/Reconcile'
 
 /** The first page: a salon lands on its appointments, everyone else on orders. */
 function Home() {
@@ -48,6 +49,7 @@ export function App() {
         {/* Public customer pages: no sign-in */}
         <Route path="/chat/:slug" element={<Chat />} />
         <Route path="/poster/:slug" element={<Poster />} />
+        <Route path="/reconcile" element={<Reconcile />} />
         <Route
           path="/*"
           element={
