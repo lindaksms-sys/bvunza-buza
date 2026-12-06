@@ -1,0 +1,36 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: var(--font-display), sans-serif; color: var(--color-ink); }
+    #claim-phone { position: absolute; left: 1290px; top: 120px; width: 473px; height: 968px; }
+    #claim-phone-body { position: absolute; inset: 0; border-radius: 56px; background: var(--color-ink); box-shadow: 0 40px 80px rgba(43, 33, 27, 0.28); }
+    #claim-screen { position: absolute; left: 24px; top: 24px; width: 425px; height: 920px; border-radius: 36px; overflow: hidden; background: #FFFBF3; }
+    #claim-screen img { display: block; width: 425px; height: 920px; object-fit: cover; object-position: top left; }
+    .claim-line { position: absolute; left: 140px; width: 1080px; font-size: 92px; font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; }
+    .claim-line .w { display: inline-block; }
+    .claim-line .accent { color: var(--color-accent); }
+    #claim-l1 { top: 330px; }
+    #claim-l2 { top: 560px; }
+  </style>
+  <div id="root" data-composition-id="claim" data-width="1920" data-height="1080">
+    <div id="claim-phone" class="clip" data-start="0" data-duration="5">
+      <div id="claim-phone-body"></div>
+      <div id="claim-screen"><img src="assets/order-card.png" alt="The confirmed order on the phone" /></div>
+    </div>
+    <div id="claim-l1" class="clip claim-line" data-start="0.3" data-duration="4.7"><span class="w">Your</span> <span class="w">customers</span> <span class="w">speak</span><br /><span class="w accent">Shona</span> <span class="w">and</span> <span class="w accent">Ndebele.</span></div>
+    <div id="claim-l2" class="clip claim-line" data-start="1.6" data-duration="3.4"><span class="w">Now</span> <span class="w">your</span> <span class="w">business</span><br /><span class="w">does</span> <span class="w">too.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#claim-phone-body", { x: 600, rotate: 0 }, { x: 0, duration: 0.7, ease: "expo.out" }, 0);
+    tl.fromTo("#claim-screen", { x: 600 }, { x: 0, duration: 0.7, ease: "expo.out" }, 0);
+    function line(sel, start) {
+      const words = document.querySelectorAll(sel + " .w");
+      words.forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, start + i * 0.07));
+    }
+    line("#claim-l1", 0.3);
+    line("#claim-l2", 1.6);
+    tl.to(".claim-line .w", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power3.in", stagger: 0.015 }, 4.7);
+    tl.to("#claim-phone-body, #claim-screen", { x: 700, duration: 0.35, ease: "power3.in" }, 4.65);
+    window.__timelines["claim"] = tl;
+  </script>
+</template>

@@ -4,3 +4,6 @@ dist
 .env.local
 .wrangler
 *.tsbuildinfo
+demo-film/.hyperframes/
+demo-film/out/
+demo-film/*.mp4

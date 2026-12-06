@@ -1,0 +1,95 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: var(--font-display), sans-serif; color: var(--color-ink); }
+    #order-phone { position: absolute; left: 276px; top: 56px; width: 473px; height: 968px; }
+    #order-phone-body { position: absolute; inset: 0; border-radius: 56px; background: var(--color-ink); box-shadow: 0 40px 80px rgba(43, 33, 27, 0.28); }
+    #order-screen { position: absolute; left: 24px; top: 24px; width: 425px; height: 920px; border-radius: 36px; overflow: hidden; background: #FFFBF3; }
+    #order-cam { position: absolute; left: 0; top: 0; width: 425px; height: 920px; transform-origin: 0 0; }
+    #order-cam video { position: absolute; left: 0; top: 0; width: 425px; height: 920px; object-fit: cover; object-position: top left; }
+    #order-brand { position: absolute; left: 860px; top: 300px; font-size: 128px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    #order-ask { position: absolute; left: 860px; top: 440px; font-size: 128px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    #order-sub { position: absolute; left: 862px; top: 610px; width: 900px; font-size: 40px; font-weight: 600; line-height: 1.25; opacity: 0.85; }
+    .accent { color: var(--color-accent); }
+    .w { display: inline-block; }
+    .order-line { position: absolute; left: 860px; top: 470px; width: 920px; font-size: 56px; font-weight: 700; line-height: 1.12; letter-spacing: -0.015em; }
+  </style>
+  <div id="root" data-composition-id="order" data-width="1920" data-height="1080">
+    <div id="order-phone">
+      <div id="order-phone-body"></div>
+      <div id="order-screen"><div id="order-cam">
+      <video id="order-v0" class="clip" src="assets/gogo.mp4" muted playsinline data-start="0.00" data-duration="3.20" data-media-start="0.83" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v1" class="clip" src="assets/gogo.mp4" muted playsinline data-start="3.20" data-duration="1.30" data-media-start="4.03" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v2" class="clip" src="assets/gogo.mp4" muted playsinline data-start="4.50" data-duration="0.81" data-media-start="5.33" data-playback-rate="5" data-track-index="2"></video>
+      <video id="order-v3" class="clip" src="assets/gogo.mp4" muted playsinline data-start="5.31" data-duration="1.70" data-media-start="9.38" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v4" class="clip" src="assets/gogo.mp4" muted playsinline data-start="7.01" data-duration="1.30" data-media-start="11.08" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v5" class="clip" src="assets/gogo.mp4" muted playsinline data-start="8.31" data-duration="0.76" data-media-start="12.38" data-playback-rate="5" data-track-index="2"></video>
+      <video id="order-v6" class="clip" src="assets/gogo.mp4" muted playsinline data-start="9.07" data-duration="1.70" data-media-start="16.17" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v7" class="clip" src="assets/gogo.mp4" muted playsinline data-start="10.77" data-duration="1.30" data-media-start="17.87" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v8" class="clip" src="assets/gogo.mp4" muted playsinline data-start="12.07" data-duration="0.32" data-media-start="19.17" data-playback-rate="5" data-track-index="2"></video>
+      <video id="order-v9" class="clip" src="assets/gogo.mp4" muted playsinline data-start="12.38" data-duration="1.70" data-media-start="20.75" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v10" class="clip" src="assets/gogo.mp4" muted playsinline data-start="14.08" data-duration="1.30" data-media-start="22.45" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v11" class="clip" src="assets/gogo.mp4" muted playsinline data-start="15.38" data-duration="0.35" data-media-start="23.75" data-playback-rate="5" data-track-index="2"></video>
+      <video id="order-v12" class="clip" src="assets/gogo.mp4" muted playsinline data-start="15.74" data-duration="1.70" data-media-start="25.51" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v13" class="clip" src="assets/gogo.mp4" muted playsinline data-start="17.44" data-duration="1.30" data-media-start="27.21" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v14" class="clip" src="assets/gogo.mp4" muted playsinline data-start="18.74" data-duration="0.53" data-media-start="28.51" data-playback-rate="5" data-track-index="2"></video>
+      <video id="order-v15" class="clip" src="assets/gogo.mp4" muted playsinline data-start="19.27" data-duration="1.70" data-media-start="31.16" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v16" class="clip" src="assets/gogo.mp4" muted playsinline data-start="20.97" data-duration="1.30" data-media-start="32.86" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v17" class="clip" src="assets/gogo.mp4" muted playsinline data-start="22.27" data-duration="0.20" data-media-start="34.16" data-playback-rate="5" data-track-index="2"></video>
+      <video id="order-v18" class="clip" src="assets/gogo.mp4" muted playsinline data-start="22.46" data-duration="1.70" data-media-start="35.14" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v19" class="clip" src="assets/gogo.mp4" muted playsinline data-start="24.16" data-duration="1.30" data-media-start="36.84" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v20" class="clip" src="assets/gogo.mp4" muted playsinline data-start="25.46" data-duration="0.37" data-media-start="38.14" data-playback-rate="5" data-track-index="2"></video>
+      <video id="order-v21" class="clip" src="assets/gogo.mp4" muted playsinline data-start="25.83" data-duration="1.70" data-media-start="39.96" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v22" class="clip" src="assets/gogo.mp4" muted playsinline data-start="27.53" data-duration="1.30" data-media-start="41.66" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v23" class="clip" src="assets/gogo.mp4" muted playsinline data-start="28.83" data-duration="0.65" data-media-start="42.96" data-playback-rate="5" data-track-index="2"></video>
+      <video id="order-v24" class="clip" src="assets/gogo.mp4" muted playsinline data-start="29.48" data-duration="1.70" data-media-start="46.22" data-playback-rate="1" data-track-index="2"></video>
+      <video id="order-v25" class="clip" src="assets/gogo.mp4" muted playsinline data-start="31.18" data-duration="4.20" data-media-start="47.92" data-playback-rate="1" data-track-index="2"></video>
+      </div></div>
+    </div>
+    <div id="order-reveal" class="clip" data-start="0.3" data-duration="2.9">
+      <div id="order-brand"><span class="w">Bvunza</span> <span class="w">Buza</span></div>
+      <div id="order-ask"><span class="w accent">Ask.</span></div>
+    </div>
+    <div id="order-l0" class="clip order-line" data-start="3.20" data-duration="3.81"><span class="w">Tap</span> <span class="w">the</span> <span class="w">menu.</span> <span class="w">Shona,</span> <span class="w">Ndebele</span> <span class="w">or</span> <span class="w">English.</span></div>
+    <div id="order-l1" class="clip order-line" data-start="7.01" data-duration="3.76"><span class="w">Pick</span> <span class="w">a</span> <span class="w">category.</span></div>
+    <div id="order-l2" class="clip order-line" data-start="10.77" data-duration="3.32"><span class="w">Pick</span> <span class="w">the</span> <span class="w">dish.</span> <span class="w">The</span> <span class="w">price</span> <span class="w">comes</span> <span class="w">from</span> <span class="w">the</span> <span class="w">database.</span></div>
+    <div id="order-l3" class="clip order-line" data-start="14.08" data-duration="3.35"><span class="w">How</span> <span class="w">many.</span></div>
+    <div id="order-l4" class="clip order-line" data-start="17.44" data-duration="3.53"><span class="w">Pickup</span> <span class="w">or</span> <span class="w">delivery.</span></div>
+    <div id="order-l5" class="clip order-line" data-start="20.97" data-duration="3.20"><span class="w">A</span> <span class="w">name</span> <span class="w">for</span> <span class="w">the</span> <span class="w">order.</span></div>
+    <div id="order-l6" class="clip order-line" data-start="24.16" data-duration="3.37"><span class="w">EcoCash</span> <span class="w">or</span> <span class="w">cash.</span></div>
+    <div id="order-l7" class="clip order-line" data-start="27.53" data-duration="7.85"><span class="w">Confirm.</span> <span class="w">Nothing</span> <span class="w">is</span> <span class="w">placed</span> <span class="w">until</span> <span class="w">you</span> <span class="w">say</span> <span class="w">so.</span></div>
+    <audio id="order-click0" class="clip" src="assets/sfx/click-soft.mp3" data-start="3.83" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="order-click1" class="clip" src="assets/sfx/click-soft.mp3" data-start="7.64" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="order-click2" class="clip" src="assets/sfx/click-soft.mp3" data-start="11.40" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="order-click3" class="clip" src="assets/sfx/click-soft.mp3" data-start="14.71" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="order-click4" class="clip" src="assets/sfx/click-soft.mp3" data-start="18.07" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="order-click5" class="clip" src="assets/sfx/click-soft.mp3" data-start="21.60" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="order-click6" class="clip" src="assets/sfx/click-soft.mp3" data-start="24.79" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+    <audio id="order-click7" class="clip" src="assets/sfx/click-soft.mp3" data-start="28.16" data-duration="0.37" data-volume="0.5" data-track-index="3"></audio>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    function words(sel, start, gap) {
+      document.querySelectorAll(sel + " .w").forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, start + i * gap));
+    }
+    function line(sel, start, end) {
+      words(sel, start + 0.05, 0.04);
+      tl.to(sel + " .w", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power3.in", stagger: 0.015 }, Math.max(start + 0.4, end - 0.22));
+    }
+    words("#order-brand", 0.3, 0.08); words("#order-ask", 0.75, 0.08);
+    tl.to("#order-reveal .w", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power3.in", stagger: 0.012 }, 2.75);
+    line("#order-l0", 3.20, 7.01);
+    line("#order-l1", 7.01, 10.77);
+    line("#order-l2", 10.77, 14.08);
+    line("#order-l3", 14.08, 17.44);
+    line("#order-l4", 17.44, 20.97);
+    line("#order-l5", 20.97, 24.16);
+    line("#order-l6", 24.16, 27.53);
+    line("#order-l7", 27.53, 35.38);
+    tl.fromTo("#order-cam", { scale: 1, x: 0, y: 0 }, { scale: 1, x: 0, y: 0, duration: 0.01 }, 0);
+    tl.to("#order-cam", { scale: 1.35, x: -149, y: -322, duration: 0.5, ease: "power2.inOut" }, 10.87);
+    tl.to("#order-cam", { scale: 1, x: 0, y: 0, duration: 0.5, ease: "power2.inOut" }, 12.97);
+    tl.to("#order-cam", { scale: 1.35, x: -149, y: -322, duration: 0.5, ease: "power2.inOut" }, 27.63);
+    tl.to("#order-cam", { scale: 1, x: 0, y: 0, duration: 0.5, ease: "power2.inOut" }, 29.73);
+    window.__timelines["order"] = tl;
+  </script>
+</template>

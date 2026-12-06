@@ -1,0 +1,44 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: var(--font-display), sans-serif; color: var(--color-ink); }
+    #trust-win { position: absolute; left: 1000px; top: 180px; width: 848px; height: 760px; }
+    #trust-win-body { position: absolute; inset: 0; border-radius: 28px; background: var(--color-ink); box-shadow: 0 40px 80px rgba(43, 33, 27, 0.28); }
+    #trust-win-screen { position: absolute; left: 24px; top: 24px; width: 800px; height: 712px; border-radius: 16px; overflow: hidden; background: #FFFBF3; }
+    #trust-win-screen img { display: block; width: 1600px; height: 688px; object-fit: cover; object-position: top left; transform-origin: 0 0; }
+    .trust-line { position: absolute; left: 120px; width: 800px; font-size: 64px; font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
+    .trust-line .w { display: inline-block; }
+    .trust-line .done { color: var(--color-done); }
+    #trust-kicker { position: absolute; left: 124px; top: 200px; font-size: 32px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; }
+    #trust-l1 { top: 280px; }
+    #trust-l2 { top: 280px; }
+    #trust-l3 { top: 280px; }
+  </style>
+  <div id="root" data-composition-id="trust" data-width="1920" data-height="1080">
+    <div id="trust-win" class="clip" data-start="0" data-duration="11">
+      <div id="trust-win-body"></div>
+      <div id="trust-win-screen"><img id="trust-img" src="assets/kitchen-board.png" alt="The kitchen board on the dashboard" /></div>
+    </div>
+    <div id="trust-kicker" class="clip" data-start="0.3" data-duration="10.7">Built to be trusted</div>
+    <div id="trust-l1" class="clip trust-line" data-start="0.5" data-duration="3.4"><span class="w">Prices</span> <span class="w">come</span> <span class="w">from</span> <span class="w">the</span> <span class="w done">database,</span> <span class="w">never</span> <span class="w">the</span> <span class="w">model.</span></div>
+    <div id="trust-l2" class="clip trust-line" data-start="3.9" data-duration="3.7"><span class="w">ID</span> <span class="w">numbers,</span> <span class="w">cards</span> <span class="w">and</span> <span class="w">PINs</span> <span class="w">are</span> <span class="w done">stripped</span> <span class="w">before</span> <span class="w">the</span> <span class="w">AI</span> <span class="w">sees</span> <span class="w">them.</span></div>
+    <div id="trust-l3" class="clip trust-line" data-start="7.6" data-duration="3.1"><span class="w">Allergies</span> <span class="w">and</span> <span class="w">complaints</span> <span class="w">go</span> <span class="w">to</span> <span class="w">a</span> <span class="w done">person.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#trust-win-body", { x: 900 }, { x: 0, duration: 0.6, ease: "expo.out" }, 0);
+    tl.fromTo("#trust-win-screen", { x: 900 }, { x: 0, duration: 0.6, ease: "expo.out" }, 0);
+    // A slow drift across the board while the lines read: the menu and safety columns.
+    tl.fromTo("#trust-img", { scale: 1.1, x: -300, y: 0 }, { scale: 1.1, x: -760, y: -20, duration: 10.2, ease: "none" }, 0.6);
+    tl.fromTo("#trust-kicker", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.3);
+    function line(sel, start, end) {
+      const words = document.querySelectorAll(sel + " .w");
+      words.forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, start + i * 0.05));
+      tl.to(sel + " .w", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power3.in", stagger: 0.02 }, end - 0.25);
+    }
+    line("#trust-l1", 0.5, 3.9);
+    line("#trust-l2", 3.9, 7.6);
+    line("#trust-l3", 7.6, 10.7);
+    tl.to("#trust-kicker", { opacity: 0, duration: 0.2, ease: "power3.in" }, 10.7);
+    window.__timelines["trust"] = tl;
+  </script>
+</template>
